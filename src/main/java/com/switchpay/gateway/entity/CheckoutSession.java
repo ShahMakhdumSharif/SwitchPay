@@ -42,9 +42,14 @@ public class CheckoutSession {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    // reference of the transaction that paid this session (C6), empty until PAID
+    @Column(name = "transaction_ref", length = 64)
+    private String transactionRef;
+
     // state changes always go through CheckoutSessionState
-    public void pay() {
+    public void pay(String paidByTransactionRef) {
         status = status.pay();
+        transactionRef = paidByTransactionRef;
     }
 
     public void expire() {
@@ -121,5 +126,13 @@ public class CheckoutSession {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getTransactionRef() {
+        return transactionRef;
+    }
+
+    public void setTransactionRef(String transactionRef) {
+        this.transactionRef = transactionRef;
     }
 }
