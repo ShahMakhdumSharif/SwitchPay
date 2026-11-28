@@ -30,6 +30,10 @@
     {
       "key": "checkoutToken",
       "value": ""
+    },
+    {
+      "key": "txnRef",
+      "value": ""
     }
   ],
   "item": [
@@ -116,20 +120,271 @@
             },
             "url": "{{baseUrl}}/api/auth/login"
           }
+        },
+        {
+          "name": "Register BUYER or SELLER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"buyer@demo.local\",\n  \"password\": \"buyer123\",\n  \"fullName\": \"Demo Buyer\",\n  \"role\": \"BUYER\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
         }
       ]
     },
     {
       "name": "Accounts (F3)",
-      "item": []
+      "item": [
+        {
+          "name": "Create account (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/accounts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNo\": \"ACC-B1\",\n  \"userId\": 2,\n  \"type\": \"SAVINGS\",\n  \"initialBalance\": 5000.0\n}"
+            }
+          }
+        },
+        {
+          "name": "List accounts (BUYER own, ADMIN all)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounts"
+          }
+        },
+        {
+          "name": "Get account",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounts/ACC-B1"
+          }
+        },
+        {
+          "name": "Balance inquiry",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounts/ACC-B1/balance"
+          }
+        },
+        {
+          "name": "Freeze account (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/accounts/ACC-B1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FROZEN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Close account (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/accounts/ACC-B1"
+          }
+        }
+      ]
     },
     {
       "name": "Transactions (F2, F5)",
-      "item": []
+      "item": [
+        {
+          "name": "Submit transaction",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelCode\": \"ATM\",\n  \"type\": \"CASH_WITHDRAWAL\",\n  \"sourceAccountNo\": \"ACC-B1\",\n  \"amount\": 500.0,\n  \"idempotencyKey\": \"{{$guid}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('txnRef', pm.response.json().reference);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List transactions (paged, C3)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/transactions?page=0&size=20&status=APPROVED"
+          }
+        },
+        {
+          "name": "Get transaction by ref",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/transactions/{{txnRef}}"
+          }
+        }
+      ]
     },
     {
       "name": "Channels (F1)",
-      "item": []
+      "item": [
+        {
+          "name": "Create channel (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/channels",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ATM-DHK-01\",\n  \"type\": \"ATM\",\n  \"name\": \"Dhanmondi ATM\",\n  \"location\": \"Dhaka\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List channels (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/channels"
+          }
+        },
+        {
+          "name": "Get channel (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/channels/1"
+          }
+        },
+        {
+          "name": "Update channel (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/channels/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ATM\",\n  \"type\": \"ATM\",\n  \"name\": \"Default ATM Terminal\",\n  \"location\": \"Dhaka Central Branch\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate channel (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/channels/1"
+          }
+        },
+        {
+          "name": "ATM withdrawal (BUYER, C4)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/channels/atm/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelCode\": \"ATM\",\n  \"type\": \"CASH_WITHDRAWAL\",\n  \"sourceAccountNo\": \"ACC-B1\",\n  \"amount\": 1000.0,\n  \"idempotencyKey\": \"{{$guid}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ATM balance inquiry (BUYER)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/channels/atm/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelCode\": \"ATM\",\n  \"type\": \"BALANCE_INQUIRY\",\n  \"sourceAccountNo\": \"ACC-B1\",\n  \"idempotencyKey\": \"{{$guid}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mobile transfer (BUYER, C4)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/channels/mobile/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelCode\": \"MOBILE\",\n  \"type\": \"TRANSFER\",\n  \"sourceAccountNo\": \"ACC-B1\",\n  \"destinationAccountNo\": \"ACC-B2\",\n  \"amount\": 200.0,\n  \"idempotencyKey\": \"{{$guid}}\"\n}"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "Merchants and Checkout (F4)",
@@ -264,19 +519,142 @@
     },
     {
       "name": "Settlements (F4)",
-      "item": []
+      "item": [
+        {
+          "name": "List settlements (SELLER own, ADMIN all)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/settlements"
+          }
+        },
+        {
+          "name": "Run settlement (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/settlements/run"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Ledger (F6)",
-      "item": []
+      "item": [
+        {
+          "name": "Ledger entries of a transaction (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ledger/entries?transactionRef={{txnRef}}"
+          }
+        },
+        {
+          "name": "Account statement (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ledger/accounts/ACC-B1"
+          }
+        }
+      ]
     },
     {
       "name": "Adjustments (F7)",
-      "item": []
+      "item": [
+        {
+          "name": "Refund payment (ADMIN, SELLER own)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/adjustments/refunds",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionRef\": \"{{txnRef}}\",\n  \"amount\": 50.0,\n  \"reason\": \"Customer returned item\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reverse transaction (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/adjustments/reversals",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionRef\": \"{{txnRef}}\",\n  \"reason\": \"Operator correction\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List adjustments (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/adjustments"
+          }
+        }
+      ]
     },
     {
       "name": "Ops Monitoring (F9)",
-      "item": []
+      "item": [
+        {
+          "name": "Ops summary (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ops/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ops transactions filter (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ops/transactions?status=APPROVED&channel=ATM"
+          }
+        },
+        {
+          "name": "Failed transactions (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ops/failed"
+          }
+        },
+        {
+          "name": "Stuck PENDING transactions (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ops/stuck?olderThanMinutes=15"
+          }
+        }
+      ]
     }
   ]
 }
