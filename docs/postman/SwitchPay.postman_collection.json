@@ -7,12 +7,30 @@
   "auth": {
     "type": "bearer",
     "bearer": [
-      { "key": "token", "value": "{{token}}", "type": "string" }
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "merchantId",
+      "value": "1"
+    },
+    {
+      "key": "checkoutToken",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -33,7 +51,9 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "url": "{{baseUrl}}/actuator/health"
           }
@@ -53,7 +73,9 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "url": "{{baseUrl}}/v3/api-docs"
           }
@@ -78,9 +100,16 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -90,13 +119,164 @@
         }
       ]
     },
-    { "name": "Accounts (F3)", "item": [] },
-    { "name": "Transactions (F2, F5)", "item": [] },
-    { "name": "Channels (F1)", "item": [] },
-    { "name": "Merchants and Checkout (F4)", "item": [] },
-    { "name": "Settlements (F4)", "item": [] },
-    { "name": "Ledger (F6)", "item": [] },
-    { "name": "Adjustments (F7)", "item": [] },
-    { "name": "Ops Monitoring (F9)", "item": [] }
+    {
+      "name": "Accounts (F3)",
+      "item": []
+    },
+    {
+      "name": "Transactions (F2, F5)",
+      "item": []
+    },
+    {
+      "name": "Channels (F1)",
+      "item": []
+    },
+    {
+      "name": "Merchants and Checkout (F4)",
+      "item": [
+        {
+          "name": "Register merchant (SELLER)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/merchants",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Rahi Store\",\n  \"settlementAccountNo\": \"ACC-S1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List merchants (SELLER own, ADMIN all)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/merchants"
+          }
+        },
+        {
+          "name": "Get merchant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/merchants/{{merchantId}}"
+          }
+        },
+        {
+          "name": "Update merchant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/merchants/{{merchantId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Rahi Super Store\",\n  \"settlementAccountNo\": \"ACC-S1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Close merchant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/merchants/{{merchantId}}"
+          }
+        },
+        {
+          "name": "Create checkout session (SELLER)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout-sessions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 250.0,\n  \"expiresInMinutes\": 30\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('checkoutToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List own checkout sessions (SELLER, C6)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/checkout-sessions"
+          }
+        },
+        {
+          "name": "Checkout summary for pay page (C5)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/checkout-sessions/{{checkoutToken}}"
+          }
+        },
+        {
+          "name": "Pay checkout session (BUYER)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/channels/web/checkout/{{checkoutToken}}/pay",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelCode\": \"WEB\",\n  \"type\": \"MERCHANT_PAYMENT\",\n  \"sourceAccountNo\": \"ACC-B1\",\n  \"amount\": 250.0,\n  \"idempotencyKey\": \"{{$guid}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Settlements (F4)",
+      "item": []
+    },
+    {
+      "name": "Ledger (F6)",
+      "item": []
+    },
+    {
+      "name": "Adjustments (F7)",
+      "item": []
+    },
+    {
+      "name": "Ops Monitoring (F9)",
+      "item": []
+    }
   ]
 }
