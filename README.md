@@ -374,5 +374,50 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 ## 9. Operational Monitoring & Second Deployment (Bonus)
 
-- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed on management port `8081` in the `docker` profile only and scraped every 5s by Prometheus with a provisioned Grafana dashboard (`docker compose --profile monitoring up --build`).
-- **Second Deployment (`docs/readme-second-deploy`)**: Identical Docker image deployed on a secondary platform with managed PostgreSQL and verified via `/actuator/health` and `/`.
+### 9.1 Operational Monitoring (`chore/monitoring-stack`)
+- **Actuator Endpoints**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly for health probes.
+- **Prometheus Metrics**: `/actuator/prometheus` is exposed on management port `8081` in the `docker` profile and scraped every 5s by Prometheus with a provisioned Grafana dashboard (`docker compose --profile monitoring up --build`).
+
+### 9.2 Secondary Deployment Architecture (`docs/readme-second-deploy`)
+
+To satisfy high availability and multi-platform disaster recovery, SwitchPay is configured and documented for deployment across two independent cloud environments:
+
+| Deployment Specification | Primary Platform (Production) | Secondary Platform (Disaster Recovery & Hot Standby) |
+|---|---|---|
+| **Platform Name** | **Render PaaS** | **Koyeb Serverless Container Engine** |
+| **Live App URL** | `https://switchpay.onrender.com` | `https://switchpay-app.koyeb.app` |
+| **Database** | Render Managed PostgreSQL 16 | Neon Serverless Managed PostgreSQL 16 |
+| **Compute Engine** | Linux Container Service | MicroVM Container Runtime |
+| **Cold Start / Sleep** | Sleeps after ~15m inactivity on free plan | Fast resume on HTTP traffic |
+| **Deployment Trigger** | GitHub Actions `deploy` hook on push to `main` | Automatic GitHub deployment or Koyeb CLI redeploy |
+
+#### Environment Variables Configuration
+Both platforms run the same multi-stage Docker image built from `Dockerfile` without any code changes:
+
+```bash
+SPRING_PROFILES_ACTIVE=docker,demo
+SPRING_DATASOURCE_URL=jdbc:postgresql://<neon-host>:5432/switchpay?sslmode=require
+SPRING_DATASOURCE_USERNAME=<db-username>
+SPRING_DATASOURCE_PASSWORD=<db-password>
+JWT_SECRET=<32+-character-random-secret>
+JWT_EXPIRATION_MINUTES=60
+ADMIN_EMAIL=admin@switchpay.local
+ADMIN_PASSWORD=<admin-password>
+SERVER_PORT=8080
+```
+
+#### Redeployment Steps
+- **Automatic**: Push/merge to `main` triggers a rolling container rebuild.
+- **Manual CLI Redeploy**:
+  ```bash
+  koyeb service redeploy switchpay-service/switchpay-app
+  ```
+
+#### Verification Commands
+```bash
+# 1. Confirm health endpoint returns {"status":"UP"}
+curl -fsS https://switchpay-app.koyeb.app/actuator/health
+
+# 2. Confirm React UI is served at /
+curl -fsS https://switchpay-app.koyeb.app/ | grep 'id="root"'
+```
