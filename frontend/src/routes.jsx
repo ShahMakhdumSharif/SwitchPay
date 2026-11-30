@@ -16,6 +16,9 @@ import BuyerTransactionsPage from "./features/buyer/transactions/BuyerTransactio
 import TransactionDetailPage from "./features/buyer/transactions/TransactionDetailPage.jsx";
 import AdminUsersPage from "./features/admin/users/AdminUsersPage.jsx";
 import AdminAuditPage from "./features/admin/audit/AdminAuditPage.jsx";
+import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
+import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
+import RefundsPage from "./features/refunds/RefundsPage.jsx";
 
 function PlaceholderScreen({ title, description }) {
   return (
@@ -130,10 +133,7 @@ export default function AppRoutes() {
           path="refunds"
           element={
             <ProtectedRoute roles={[ROLES.SELLER, ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Refunds"
-                description="Issue partial or full refunds on completed merchant payments."
-              />
+              <RefundsPage />
             </ProtectedRoute>
           }
         />
@@ -154,10 +154,7 @@ export default function AppRoutes() {
           path="admin/ledger"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Double-Entry Ledger"
-                description="Reconcile immutable debit and credit ledger entries."
-              />
+              <AdminLedgerPage />
             </ProtectedRoute>
           }
         />
@@ -165,10 +162,7 @@ export default function AppRoutes() {
           path="admin/adjustments"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Adjustments & Reversals"
-                description="Review transaction adjustments and execute reversals."
-              />
+              <AdminAdjustmentsPage />
             </ProtectedRoute>
           }
         />
