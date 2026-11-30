@@ -248,6 +248,30 @@ docker compose up --build
    ```
    Open `http://localhost:5173/` (Vite proxies `/api` to `http://localhost:8080`).
 
+### Default Users & Demo Logins
+
+When running with `SPRING_PROFILES_ACTIVE=demo` (or initialized via `AdminBootstrap` and `DemoDataLoader`):
+
+| Role | Email | Password | Pre-funded Accounts / Notes |
+| :--- | :--- | :--- | :--- |
+| **`ADMIN`** | `admin@switchpay.local` | `DemoAdmin123!` *(or `ADMIN_PASSWORD` from `.env`)* | Full operations & platform visibility, ledger statements, settlement runs |
+| **`SELLER`** | `seller@switchpay.local` | `DemoSeller123!` | Owns `Demo Electronics Store`, settlement account `ACC-SELLER-01` |
+| **`BUYER`** | `buyer@switchpay.local` | `DemoBuyer123!` | Funded accounts `ACC-1001` (50,000 BDT) and `ACC-2001` (50,000 BDT) |
+
+### How to Run Tests
+
+```bash
+# 1. Run all Unit Tests (fast Mockito execution, no database required)
+mvn test
+
+# 2. Run a specific test class or pattern
+mvn test -Dtest=LedgerServiceTest
+mvn test -Dtest=*ServiceTest
+
+# 3. Run full verification including Integration Tests (requires PostgreSQL on port 5432)
+mvn -B verify
+```
+
 ### Environment Variables (`.env.example`)
 
 All secrets are injected via environment variables; `application.yml` contains `${ENV}` placeholders only.
