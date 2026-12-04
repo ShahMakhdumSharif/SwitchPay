@@ -12,6 +12,12 @@ const colors = {
   REVERSED: "bg-slate-300 text-slate-800",
   ACTIVE: "bg-green-100 text-green-800",
   INACTIVE: "bg-slate-200 text-slate-700",
+  // checkout sessions and settlements
+  CREATED: "bg-slate-200 text-slate-700",
+  PAID: "bg-green-100 text-green-800",
+  EXPIRED: "bg-amber-100 text-amber-800",
+  CANCELLED: "bg-slate-300 text-slate-800",
+  COMPLETED: "bg-blue-100 text-blue-800",
 };
 
 export default function StatusBadge({ status }) {
