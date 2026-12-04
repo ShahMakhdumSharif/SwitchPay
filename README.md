@@ -383,5 +383,10 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 ### Prometheus and Grafana (Bonus)
 
-- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed on management port `8081` in the `docker` profile only and scraped every 5s by Prometheus with a provisioned Grafana dashboard (`docker compose --profile monitoring up --build`).
+- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile only (on the app port, so the CI health check on `8080/actuator/health` keeps working) and scraped every 5s by Prometheus inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
+
+  ```bash
+  docker compose --profile monitoring up --build
+  # Prometheus: http://localhost:9090   Grafana: http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD)
+  ```
 - **Second Deployment (`docs/readme-second-deploy`)**: Identical Docker image deployed on a secondary platform with managed PostgreSQL and verified via `/actuator/health` and `/`.
