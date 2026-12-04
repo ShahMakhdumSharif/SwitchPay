@@ -177,7 +177,7 @@ All controllers enforce `@PreAuthorize` at the method level and return uniform `
 | `GET` | `/api/transactions` | `BUYER` (own), `ADMIN` (all) | Paged filtered list (`page`, `size`, `status`, `channel`, `from`, `to`) (C3) |
 | `GET` | `/api/transactions/{ref}` | Owner or `ADMIN` | Transaction detail and status tracking |
 | `GET` | `/actuator/health`, `/actuator/info` | `permitAll` | Container and Render health check |
-| `GET` | `/actuator/**` (everything else) | `ADMIN` | Metrics and other actuator endpoints |
+| `GET` | `/actuator/**` (everything else) | `ADMIN` | Locked down; only `/actuator/prometheus` is opened, in the `docker` profile |
 
 ### Core Banking, Ledger & Adjustments (`Sakal`)
 
@@ -379,7 +379,7 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 | `switchpay.switch.latency` | Timer | Time from transaction created to finished |
 | `switchpay.transactions.pending` | Gauge | Transactions still `PENDING` |
 
-  Locally an ADMIN can read them at `/actuator/metrics/switchpay.transactions`; only `health` and `info` are public.
+  Only `health` and `info` are exposed and public; in the `docker` profile `/actuator/prometheus` is also exposed so Prometheus can scrape these metrics (see below).
 
 ### Prometheus and Grafana (Bonus)
 
