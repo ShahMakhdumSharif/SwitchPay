@@ -3,3 +3,14 @@ management:
     web:
       exposure:
         include: health,info,prometheus
+  metrics:
+    distribution:
+      # buckets so Grafana can draw p95 latency
+      percentiles-histogram:
+        http.server.requests: true
+        switchpay.switch.latency: true
+
+switchpay:
+  metrics:
+    # only inside docker compose: lets the Prometheus container scrape without a JWT
+    prometheus-public: true
