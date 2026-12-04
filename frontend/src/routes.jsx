@@ -18,6 +18,7 @@ import AdminUsersPage from "./features/admin/users/AdminUsersPage.jsx";
 import AdminAuditPage from "./features/admin/audit/AdminAuditPage.jsx";
 import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
 import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
+import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
 import RefundsPage from "./features/refunds/RefundsPage.jsx";
 
 function PlaceholderScreen({ title, description }) {
@@ -170,10 +171,7 @@ export default function AppRoutes() {
           path="admin/accounts"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Account Administration"
-                description="Create, freeze, or close customer banking accounts."
-              />
+              <AdminAccountsPage />
             </ProtectedRoute>
           }
         />
