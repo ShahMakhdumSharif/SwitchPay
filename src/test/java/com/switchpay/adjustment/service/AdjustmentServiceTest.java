@@ -22,6 +22,7 @@ import com.switchpay.common.enums.TransactionStatus;
 import com.switchpay.common.enums.TransactionType;
 import com.switchpay.common.exception.ConflictException;
 import com.switchpay.common.exception.UnprocessableException;
+import com.switchpay.common.port.AccountPort;
 import com.switchpay.common.port.AuditPort;
 import com.switchpay.common.port.LedgerPort;
 import com.switchpay.common.port.SettlementPort;
@@ -55,6 +56,9 @@ class AdjustmentServiceTest {
     private LedgerPort ledgerPort;
 
     @Mock
+    private AccountPort accountPort;
+
+    @Mock
     private SettlementPort settlementPort;
 
     @Mock
@@ -68,8 +72,8 @@ class AdjustmentServiceTest {
     @BeforeEach
     void setUp() {
         clock = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
-        refundProcessor = new RefundProcessor(adjustmentRepository, transactionQueryPort, ledgerPort, settlementPort, auditPort, clock);
-        reversalProcessor = new ReversalProcessor(adjustmentRepository, transactionQueryPort, ledgerPort, settlementPort, auditPort, clock);
+        refundProcessor = new RefundProcessor(adjustmentRepository, transactionQueryPort, ledgerPort, accountPort, settlementPort, auditPort, clock);
+        reversalProcessor = new ReversalProcessor(adjustmentRepository, transactionQueryPort, ledgerPort, accountPort, settlementPort, auditPort, clock);
         adjustmentService = new AdjustmentService(refundProcessor, reversalProcessor, adjustmentRepository, transactionQueryPort);
     }
 
@@ -237,6 +241,7 @@ class AdjustmentServiceTest {
         assertThat(response.getType()).isEqualTo(AdjustmentType.REFUND);
         assertThat(response.getAmount()).isEqualByComparingTo("800.00");
 
+        verify(accountPort).credit(eq("ACC-BUYER"), eq(new BigDecimal("800.00")), eq(txnRef));
         verify(ledgerPort).post(any(PostingRequest.class));
         verify(settlementPort).adjustForRefund(77L, txnRef, new BigDecimal("800.00"));
         verify(transactionQueryPort).markStatus(txnRef, TransactionStatus.REFUNDED);
