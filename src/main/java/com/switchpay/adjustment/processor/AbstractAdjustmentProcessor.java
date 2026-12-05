@@ -63,6 +63,8 @@ public abstract class AbstractAdjustmentProcessor {
 
         postLedger(originalTxn, adjustment);
 
+        adjustBalance(originalTxn, adjustment);
+
         updateTransactionStatus(originalTxn, adjustment);
 
         adjustSettlement(originalTxn, adjustment);
@@ -92,6 +94,10 @@ public abstract class AbstractAdjustmentProcessor {
     protected abstract void postLedger(TransactionResponse originalTxn, TransactionAdjustment adjustment);
 
     protected abstract void updateTransactionStatus(TransactionResponse originalTxn, TransactionAdjustment adjustment);
+
+    protected void adjustBalance(TransactionResponse originalTxn, TransactionAdjustment adjustment) {
+        // Default no-op, overridden by processors that move account balances (e.g. RefundProcessor)
+    }
 
     protected void adjustSettlement(TransactionResponse originalTxn, TransactionAdjustment adjustment) {
         // Default no-op, overridden by processors requiring settlement adjustment (e.g. RefundProcessor)
