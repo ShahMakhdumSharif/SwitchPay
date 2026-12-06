@@ -20,6 +20,10 @@ import MerchantPage from "./features/seller/merchant/MerchantPage.jsx";
 import CheckoutSessionsPage from "./features/seller/checkout-sessions/CheckoutSessionsPage.jsx";
 import SettlementsPage from "./features/seller/settlements/SettlementsPage.jsx";
 import OpsPage from "./features/admin/ops/OpsPage.jsx";
+import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
+import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
+import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
+import RefundsPage from "./features/refunds/RefundsPage.jsx";
 
 function PlaceholderScreen({ title, description }) {
   return (
@@ -125,10 +129,7 @@ export default function AppRoutes() {
           path="refunds"
           element={
             <ProtectedRoute roles={[ROLES.SELLER, ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Refunds"
-                description="Issue partial or full refunds on completed merchant payments."
-              />
+              <RefundsPage />
             </ProtectedRoute>
           }
         />
@@ -146,10 +147,7 @@ export default function AppRoutes() {
           path="admin/ledger"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Double-Entry Ledger"
-                description="Reconcile immutable debit and credit ledger entries."
-              />
+              <AdminLedgerPage />
             </ProtectedRoute>
           }
         />
@@ -157,10 +155,7 @@ export default function AppRoutes() {
           path="admin/adjustments"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Adjustments & Reversals"
-                description="Review transaction adjustments and execute reversals."
-              />
+              <AdminAdjustmentsPage />
             </ProtectedRoute>
           }
         />
@@ -168,10 +163,7 @@ export default function AppRoutes() {
           path="admin/accounts"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Account Administration"
-                description="Create, freeze, or close customer banking accounts."
-              />
+              <AdminAccountsPage />
             </ProtectedRoute>
           }
         />
