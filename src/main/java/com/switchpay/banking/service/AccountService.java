@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,15 @@ public class AccountService implements AccountPort {
             throw new UnprocessableException("Account is closed: " + accountNo);
         }
         return account.getStatus() == AccountStatus.ACTIVE;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> ownerOf(String accountNo) {
+        if (accountNo == null || accountNo.isBlank()) {
+            return Optional.empty();
+        }
+        return accountRepository.findByAccountNo(accountNo.trim()).map(Account::getUserId);
     }
 
     @Override

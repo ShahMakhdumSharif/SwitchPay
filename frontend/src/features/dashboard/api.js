@@ -1,9 +1,12 @@
 import client from "../../shared/api/client.js";
 
-export async function fetchBuyerDashboardData() {
+// Sellers only load their business account; they have no personal payment history.
+export async function fetchBuyerDashboardData({ withTransactions = true } = {}) {
   const [accountsResult, txnsResult] = await Promise.allSettled([
     client.get("/api/accounts"),
-    client.get("/api/transactions", { params: { page: 0, size: 5 } }),
+    withTransactions
+      ? client.get("/api/transactions", { params: { page: 0, size: 5 } })
+      : Promise.resolve({ data: { content: [] } }),
   ]);
 
   let accounts = [];

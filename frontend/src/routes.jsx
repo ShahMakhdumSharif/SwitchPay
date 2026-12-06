@@ -78,7 +78,7 @@ export default function AppRoutes() {
         <Route
           path="accounts"
           element={
-            <ProtectedRoute roles={[ROLES.BUYER]}>
+            <ProtectedRoute roles={[ROLES.BUYER, ROLES.SELLER]}>
               <BuyerAccountsPage />
             </ProtectedRoute>
           }

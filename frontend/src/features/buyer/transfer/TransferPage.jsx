@@ -352,7 +352,7 @@ export default function TransferPage() {
                     onClick={handleSubmit}
                     className="px-3 py-1 rounded-md font-bold bg-red-100 text-red-900 hover:bg-red-200"
                   >
-                    Retry Safely (Reuses Idempotency Key)
+                    Retry safely (you will not be charged twice)
                   </button>
                 </div>
               )}

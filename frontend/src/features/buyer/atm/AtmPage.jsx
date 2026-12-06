@@ -23,7 +23,7 @@ const ATM_OPERATIONS = [
   {
     value: "ACCOUNT_VALIDATION",
     label: "Account Validation",
-    description: "Validate account status (ACTIVE/FROZEN/CLOSED) on the switch.",
+    description: "Check that an account is active, frozen or closed.",
     requiresAmount: false,
   },
 ];
@@ -333,7 +333,7 @@ export default function AtmPage() {
               {/* Idempotency Key Indicator (C4) */}
               <div className="rounded-lg bg-slate-100 border border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                 <span>
-                  Idempotency Key:{" "}
+                  Request ID:{" "}
                   <code className="font-mono font-semibold text-slate-800">
                     {idempotencyKey}
                   </code>
@@ -418,7 +418,7 @@ export default function AtmPage() {
                   </p>
                 )}
                 <p className="text-xs font-mono text-emerald-800 break-all">
-                  Switch Reference: <strong>{outcome.reference}</strong>
+                  Reference number: <strong>{outcome.reference}</strong>
                 </p>
                 <div className="pt-2 flex flex-wrap items-center gap-3">
                   <Link

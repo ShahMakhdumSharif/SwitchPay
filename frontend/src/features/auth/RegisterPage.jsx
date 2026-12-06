@@ -129,7 +129,7 @@ export default function RegisterPage() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Nusrat Jahan"
+            placeholder="Your full name"
             className={`field ${fieldErrors.fullName ? "!border-red-500" : ""}`}
           />
           {fieldErrors.fullName && <p className="mt-1.5 text-xs text-red-600">{fieldErrors.fullName}</p>}

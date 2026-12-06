@@ -10,15 +10,15 @@ import { fetchBuyerDashboardData } from "./api.js";
 const ACTIONS = {
   [ROLES.BUYER]: [
     { to: "/transfer", icon: "send", title: "Send money", body: "Transfer to any account" },
-    { to: "/atm", icon: "atm", title: "ATM", body: "Withdraw or deposit cash" },
+    { to: "/atm", icon: "atm", title: "ATM", body: "Withdraw cash or check balance" },
     { to: "/accounts", icon: "wallet", title: "Accounts", body: "Balances and inquiry" },
     { to: "/transactions", icon: "list", title: "History", body: "Every payment, with status" },
   ],
   [ROLES.SELLER]: [
     { to: "/checkout-sessions", icon: "link", title: "Payment links", body: "Create and share a checkout" },
-    { to: "/merchant", icon: "store", title: "Business profile", body: "Name and settlement account" },
-    { to: "/settlements", icon: "bank", title: "Settlements", body: "Payouts to your account" },
-    { to: "/refunds", icon: "undo", title: "Refunds", body: "Send money back to a buyer" },
+    { to: "/merchant", icon: "store", title: "Business profile", body: "Name and payout account" },
+    { to: "/settlements", icon: "bank", title: "Payouts", body: "Daily payouts to your account" },
+    { to: "/refunds", icon: "undo", title: "Refunds", body: "Money sent back to customers" },
   ],
   [ROLES.ADMIN]: [
     { to: "/admin/ops", icon: "pulse", title: "Monitoring", body: "Failures and stuck payments" },
@@ -27,7 +27,7 @@ const ACTIONS = {
     { to: "/admin/users", icon: "users", title: "Users", body: "Roles and access" },
     { to: "/admin/accounts", icon: "layers", title: "Accounts", body: "Open, freeze, close" },
     { to: "/admin/channels", icon: "radio", title: "Channels", body: "ATM, mobile and web" },
-    { to: "/settlements", icon: "bank", title: "Settlements", body: "Run merchant payouts" },
+    { to: "/settlements", icon: "bank", title: "Payouts", body: "Run the daily business payout" },
     { to: "/admin/audit", icon: "eye", title: "Audit log", body: "Who did what, and when" },
   ],
 };
@@ -115,6 +115,8 @@ const channelIcon = { ATM: "atm", MOBILE: "send", WEB: "link" };
 export default function DashboardPage() {
   const { user, roles, hasRole } = useAuth();
   const isBuyer = hasRole(ROLES.BUYER);
+  const isSeller = hasRole(ROLES.SELLER);
+  const hasBankAccounts = isBuyer || isSeller;
 
   const [buyerWidgets, setBuyerWidgets] = useState({
     loading: false,
@@ -125,11 +127,11 @@ export default function DashboardPage() {
   });
 
   const loadBuyerWidgets = useCallback(async () => {
-    if (!isBuyer) return;
+    if (!hasBankAccounts) return;
     setBuyerWidgets((prev) => ({ ...prev, loading: true }));
-    const data = await fetchBuyerDashboardData();
+    const data = await fetchBuyerDashboardData({ withTransactions: isBuyer });
     setBuyerWidgets({ loading: false, ...data });
-  }, [isBuyer]);
+  }, [hasBankAccounts, isBuyer]);
 
   useEffect(() => {
     loadBuyerWidgets();
@@ -172,13 +174,13 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Buyer balance hero */}
-      {isBuyer && (
+      {/* Balance hero: personal or business */}
+      {hasBankAccounts && (
         <section className="relative overflow-hidden rounded-3xl bg-forest-900 p-7 text-white sm:p-9">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(191,234,94,0.18),transparent_55%)]" />
           <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow text-white/45">Total balance</p>
+              <p className="eyebrow text-white/45">{isBuyer ? "Total balance" : "Business balance"}</p>
               {buyerWidgets.loading ? (
                 <div className="mt-4 h-12 w-64 animate-pulse rounded-xl bg-white/10" />
               ) : (
@@ -187,14 +189,23 @@ export default function DashboardPage() {
                 </p>
               )}
               <p className="mt-3 text-sm text-white/50">
-                Across {buyerWidgets.accounts.length} linked account{buyerWidgets.accounts.length === 1 ? "" : "s"}
+                {isBuyer
+                  ? `Across ${buyerWidgets.accounts.length} account${buyerWidgets.accounts.length === 1 ? "" : "s"}`
+                  : "Payments reach this account at the daily payout"}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link to="/atm" className="btn-ghost-dark">
-                <Icon name="atm" className="h-4 w-4" />
-                ATM
-              </Link>
+              {isBuyer ? (
+                <Link to="/atm" className="btn-ghost-dark">
+                  <Icon name="atm" className="h-4 w-4" />
+                  ATM
+                </Link>
+              ) : (
+                <Link to="/settlements" className="btn-ghost-dark">
+                  <Icon name="bank" className="h-4 w-4" />
+                  Payouts
+                </Link>
+              )}
               <Link to="/accounts" className="btn-light">
                 <Icon name="wallet" className="h-4 w-4" />
                 Accounts
@@ -213,8 +224,8 @@ export default function DashboardPage() {
           </section>
         ))}
 
-      {isBuyer && (
-        <section className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
+      {hasBankAccounts && (
+        <section className={`grid gap-4 ${isBuyer ? "lg:grid-cols-[1fr_1.3fr]" : "lg:max-w-xl"}`}>
           <Panel title="Accounts" action={<PanelLink to="/accounts">All accounts</PanelLink>}>
             {buyerWidgets.loading ? (
               <SkeletonRows />
@@ -227,10 +238,12 @@ export default function DashboardPage() {
               </div>
             ) : buyerWidgets.accounts.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm text-slate-500">No linked accounts yet.</p>
-                <Link to="/accounts" className="btn-ghost mt-4 !py-2 text-[13px]">
-                  Link an account
-                </Link>
+                <p className="text-sm font-medium text-slate-700">
+                  {isBuyer ? "You don't have an account yet." : "You don't have a business account yet."}
+                </p>
+                <p className="mx-auto mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500">
+                  SwitchPay opens it for you with your opening deposit. It will show up here as soon as it's ready.
+                </p>
               </div>
             ) : (
               <ul className="divide-y divide-slate-100">
@@ -255,6 +268,7 @@ export default function DashboardPage() {
             )}
           </Panel>
 
+          {isBuyer && (
           <Panel title="Recent activity" action={<PanelLink to="/transactions">View all</PanelLink>}>
             {buyerWidgets.loading ? (
               <SkeletonRows n={4} />
@@ -296,6 +310,7 @@ export default function DashboardPage() {
               </ul>
             )}
           </Panel>
+          )}
         </section>
       )}
     </div>
