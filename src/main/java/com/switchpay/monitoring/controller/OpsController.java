@@ -1,5 +1,6 @@
 package com.switchpay.monitoring.controller;
 
+import com.switchpay.common.dto.AuditLogResponse;
 import com.switchpay.common.dto.TransactionResponse;
 import com.switchpay.common.enums.TransactionStatus;
 import com.switchpay.monitoring.dto.OpsSummaryResponse;
@@ -54,5 +55,13 @@ public class OpsController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<OpsSummaryResponse> summary() {
         return ResponseEntity.ok(opsService.summary());
+    }
+
+    @GetMapping("/audit-logs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<AuditLogResponse>> auditLogs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(opsService.auditLogs(page, size));
     }
 }

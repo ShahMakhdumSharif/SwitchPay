@@ -1,8 +1,10 @@
 package com.switchpay.monitoring.service;
 
+import com.switchpay.common.dto.AuditLogResponse;
 import com.switchpay.common.dto.TransactionFilter;
 import com.switchpay.common.dto.TransactionResponse;
 import com.switchpay.common.enums.TransactionStatus;
+import com.switchpay.common.port.AuditPort;
 import com.switchpay.common.port.TransactionQueryPort;
 import com.switchpay.monitoring.dto.OpsSummaryResponse;
 import java.time.Clock;
@@ -15,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Operational monitoring (F9). Reads transactions only through TransactionQueryPort,
- * never through the switch's repository.
+ * never through the switch's repository. Audit logs come through AuditPort.
  */
 @Service
 public class OpsService {
@@ -26,10 +28,12 @@ public class OpsService {
     private static final int COUNT_PAGE_SIZE = 10_000;
 
     private final TransactionQueryPort transactionQueryPort;
+    private final AuditPort auditPort;
     private final Clock clock;
 
-    public OpsService(TransactionQueryPort transactionQueryPort, Clock clock) {
+    public OpsService(TransactionQueryPort transactionQueryPort, AuditPort auditPort, Clock clock) {
         this.transactionQueryPort = transactionQueryPort;
+        this.auditPort = auditPort;
         this.clock = clock;
     }
 
@@ -68,5 +72,9 @@ public class OpsService {
 
         long stuckPending = stuck(DEFAULT_STUCK_MINUTES).size();
         return new OpsSummaryResponse(total, countByStatus, stuckPending);
+    }
+
+    public List<AuditLogResponse> auditLogs(int page, int size) {
+        return auditPort.recent(page, size);
     }
 }

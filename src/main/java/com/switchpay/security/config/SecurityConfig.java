@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -32,10 +33,15 @@ public class SecurityConfig {
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter, ObjectMapper objectMapper, Clock clock) {
+    // true only in docker-compose.yml, so the Prometheus container can scrape without a JWT
+    private final boolean prometheusPublic;
+
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, ObjectMapper objectMapper, Clock clock,
+                          @Value("${switchpay.metrics.prometheus-public:false}") boolean prometheusPublic) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.prometheusPublic = prometheusPublic;
     }
 
     @Bean
@@ -64,7 +70,11 @@ public class SecurityConfig {
                         .authenticationEntryPoint(jsonAuthenticationEntryPoint())
                         .accessDeniedHandler(jsonAccessDeniedHandler())
                 )
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> {
+                    if (prometheusPublic) {
+                        auth.requestMatchers("/actuator/prometheus").permitAll();
+                    }
+                    auth
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/",
@@ -82,8 +92,10 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                        // health and info are public above, every other actuator endpoint is ADMIN only
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
+                        .anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
