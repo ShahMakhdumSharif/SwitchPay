@@ -78,14 +78,15 @@ export default function MerchantPage() {
         />
         <Input
           id="settlementAccountNo"
-          label="Settlement account number"
+          label="Payout account number"
+          hint="Your SwitchPay business account, for example ACC-8001. Payouts are credited here."
           value={settlementAccountNo}
           onChange={(e) => setSettlementAccountNo(e.target.value)}
           error={fieldErrors.settlementAccountNo}
           required
         />
         <Button type="submit" loading={saving}>
-          {merchant ? "Save changes" : "Register merchant"}
+          {merchant ? "Save changes" : "Save business profile"}
         </Button>
       </form>
 

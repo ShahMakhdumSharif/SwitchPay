@@ -11,14 +11,19 @@ const CONTROLS = [
     body: "You sign in once and get a signed token that expires on its own. It lives only in the tab you opened, so closing the tab signs you out.",
   },
   {
+    icon: "radio",
+    title: "One switch behind every payment",
+    body: "ATM withdrawals, mobile transfers and link payments each enter through their own channel, then pass the same checks in our payment switch: is the account active, is there enough money, is it within the limit. Only then does money move.",
+  },
+  {
     icon: "users",
     title: "Roles checked on the server",
-    body: "Buyers, sellers and administrators see different screens, but the real check happens on every request. Hiding a button is never the only lock.",
+    body: "Personal customers, business customers and bank staff see different screens, but the real check happens on every request. Hiding a button is never the only lock.",
   },
   {
     icon: "refresh",
     title: "No double charges",
-    body: "Every transfer, withdrawal and payment carries an idempotency key. If the network drops and you retry, the money moves once.",
+    body: "Every transfer, withdrawal and payment carries a unique request ID. If the network drops and you retry, the money moves once.",
   },
   {
     icon: "book",
@@ -89,7 +94,7 @@ export default function SecurityPage() {
             <ol className="mt-8 space-y-5 text-[15px] text-white/70">
               {[
                 "Use a password you do not use anywhere else.",
-                "Check the merchant name and amount before you pay a link.",
+                "Check the business name and amount before you pay a link.",
                 "Sign out on shared computers. Closing the tab also works.",
               ].map((t, i) => (
                 <li key={t} className="flex gap-4">

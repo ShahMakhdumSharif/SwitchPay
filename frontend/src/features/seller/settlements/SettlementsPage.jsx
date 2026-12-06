@@ -54,7 +54,7 @@ export default function SettlementsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Settlements"
-        subtitle="Approved payments are collected here and paid to the merchant when settlement runs"
+        subtitle="Payments from your links are collected here and paid into your business account at the daily payout"
         actions={
           <>
             <Button variant="secondary" onClick={loadSettlements} loading={loading}>
@@ -74,7 +74,7 @@ export default function SettlementsPage() {
       <ConfirmDialog
         open={confirmOpen}
         title="Run settlement?"
-        message="Every PENDING settlement will be paid to its merchant account."
+        message="Every PENDING payout will be credited to the business's own account."
         confirmText="Run"
         onConfirm={handleRun}
         onCancel={() => setConfirmOpen(false)}

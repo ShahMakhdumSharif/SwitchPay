@@ -206,7 +206,7 @@ export default function CheckoutPayPage() {
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-2">
                   <p className="font-semibold">{sessionError}</p>
                   <p>
-                    You can still test the Web Checkout payment switch flow for token{" "}
+                    You can still try paying link{" "}
                     <code className="font-mono font-bold">{token}</code> below:
                   </p>
                   <div>
@@ -276,7 +276,7 @@ export default function CheckoutPayPage() {
 
                 <div className="rounded-lg bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono truncate">
-                    Idempotency Key: {idempotencyKey}
+                    Request ID: {idempotencyKey}
                   </span>
                   <button
                     type="button"
@@ -328,7 +328,7 @@ export default function CheckoutPayPage() {
                     onClick={handlePay}
                     className="px-3 py-1.5 rounded-lg font-bold bg-red-100 text-red-900 hover:bg-red-200"
                   >
-                    Retry Payment (Same Idempotency Key)
+                    Retry payment (you will not be charged twice)
                   </button>
                 </div>
               )}

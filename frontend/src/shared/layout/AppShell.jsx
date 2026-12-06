@@ -7,6 +7,8 @@ import Icon from "../brand/Icon.jsx";
 
 const { BUYER, SELLER, ADMIN } = ROLES;
 
+const ROLE_LABEL = { [BUYER]: "Personal", [SELLER]: "Business", [ADMIN]: "Bank staff" };
+
 const NAV_GROUPS = [
   {
     label: null,
@@ -15,7 +17,7 @@ const NAV_GROUPS = [
   {
     label: "Money",
     items: [
-      { to: "/accounts", label: "Accounts", icon: "wallet", roles: [BUYER] },
+      { to: "/accounts", label: "Accounts", icon: "wallet", roles: [BUYER, SELLER] },
       { to: "/atm", label: "ATM", icon: "atm", roles: [BUYER] },
       { to: "/transfer", label: "Send money", icon: "send", roles: [BUYER] },
       { to: "/transactions", label: "Transactions", icon: "list", roles: [BUYER, ADMIN] },
@@ -26,7 +28,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/merchant", label: "Business profile", icon: "store", roles: [SELLER] },
       { to: "/checkout-sessions", label: "Payment links", icon: "link", roles: [SELLER] },
-      { to: "/settlements", label: "Settlements", icon: "bank", roles: [SELLER, ADMIN] },
+      { to: "/settlements", label: "Payouts", icon: "bank", roles: [SELLER, ADMIN] },
       { to: "/refunds", label: "Refunds", icon: "undo", roles: [SELLER, ADMIN] },
     ],
   },
@@ -140,7 +142,7 @@ function Sidebar({ onNavigate }) {
         <div className="mt-1 flex flex-wrap gap-1 px-2">
           {roles.map((role) => (
             <span key={role} className="rounded-full bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
-              {role}
+              {ROLE_LABEL[role] || role}
             </span>
           ))}
         </div>

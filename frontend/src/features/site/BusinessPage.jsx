@@ -29,19 +29,19 @@ export default function BusinessPage() {
       <section className="relative overflow-hidden bg-paper pb-20 pt-28 sm:pt-32">
         <div className="container-x relative grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
           <div>
-            <p className="eyebrow animate-page-in text-forest-700">SwitchPay for business</p>
+            <p className="eyebrow animate-page-in text-forest-700">SwitchPay business account</p>
             <h1 className="display mt-6 animate-page-in text-[52px] text-slate-950 text-balance sm:text-[76px]" style={{ animationDelay: "80ms" }}>
               Get paid by link.
               <br />
               <span className="text-forest-700">Settled on time.</span>
             </h1>
             <p className="mt-7 max-w-md animate-page-in text-[18px] leading-relaxed text-slate-600" style={{ animationDelay: "160ms" }}>
-              No terminal to rent and no code to write. Create a checkout session, send the link by SMS, chat or
-              email, and watch it turn green when the buyer pays.
+              No terminal to rent and no code to write. Create a payment link, send it by SMS, chat or email,
+              watch it turn green when the customer pays, and see the money in your business account.
             </p>
             <div className="mt-9 flex animate-page-in flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
               <Link to="/register?role=SELLER" className="btn-primary !px-6 !py-3">
-                Register your business
+                Open a business account
                 <Icon name="arrow" className="h-4 w-4" />
               </Link>
               <Link to="/login" className="btn-ghost !px-6 !py-3">
@@ -65,10 +65,10 @@ export default function BusinessPage() {
           </div>
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["store", "Register", "Add your business name and the account your settlements should land in."],
-              ["link", "Share a link", "Set an amount and a reference. Each session gets its own payment link."],
-              ["check", "Get paid", "The buyer signs in and pays from their account. You see the transaction ref."],
-              ["bank", "Settle", "Paid sessions are grouped into a settlement and credited to your account."],
+              ["store", "Open your account", "SwitchPay opens your business account. Add it to your business profile as your payout account."],
+              ["link", "Share a link", "Set an amount and how long it stays open. Each payment gets its own link."],
+              ["check", "Get paid", "The customer signs in and pays from their account. You see PAID and the reference number."],
+              ["bank", "Daily payout", "Paid links are added up and credited to your business account, where you see the balance."],
             ].map(([icon, t, d], i) => (
               <div
                 key={t}
@@ -98,17 +98,17 @@ export default function BusinessPage() {
             </h3>
             <ul className="mt-8 space-y-4 text-[15px] text-slate-700">
               <CheckItem>Refund the full amount or only part of it.</CheckItem>
-              <CheckItem>Add a reason, so your team and the buyer both know why.</CheckItem>
+              <CheckItem>Add a reason, so your team and the customer both know why.</CheckItem>
               <CheckItem>Each refund is its own ledger entry linked to the original payment.</CheckItem>
             </ul>
           </div>
           <div className="reveal relative overflow-hidden rounded-2xl bg-forest-900 p-8 text-white sm:p-12" style={{ "--d": "100ms" }}>
                         <SectionLabel index="03" tone="light">
-              Settlements
+              Daily payout
             </SectionLabel>
             <p className="relative mt-10 font-display text-6xl font-medium tracking-tighter">1 payout</p>
             <p className="relative mt-3 max-w-xs text-[15px] leading-relaxed text-white/60">
-              Each settlement run pays everything owed to you as one credit to your account, and lists every
+              Each payout pays everything owed to you as one credit to your business account, and lists every
               payment it covers.
             </p>
           </div>
