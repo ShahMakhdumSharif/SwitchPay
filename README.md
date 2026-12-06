@@ -157,6 +157,7 @@ SwitchPay uses **PostgreSQL 16** with **Flyway** owning all schema migrations (`
 | `V5` | `V5__ledger_adjustments_schema.sql` | Sakal | `ledger_entries`, `transaction_adjustments` |
 | `V6` | `V6__settlements_schema.sql` | Ruhan | `settlements`, `settlement_items` |
 | `V7` | `V7__seed_reference_data.sql` | Sharif | Default roles (`ADMIN`, `SELLER`, `BUYER`), system accounts (`SYS-CASH`, `SYS-MERCHANT-PAYABLE`), default channels (`ATM`, `MOBILE`, `WEB`) |
+| `V8` | `V8__checkout_session_transaction_ref.sql` | Ruhan | `checkout_sessions.transaction_ref` (C6: paid session keeps its transaction reference) |
 
 ---
 
