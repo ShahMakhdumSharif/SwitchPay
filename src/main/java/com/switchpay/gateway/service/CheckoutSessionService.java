@@ -1,9 +1,11 @@
 package com.switchpay.gateway.service;
 
+import com.switchpay.common.exception.ForbiddenException;
 import com.switchpay.common.exception.NotFoundException;
 import com.switchpay.common.exception.UnprocessableException;
 import com.switchpay.gateway.dto.CheckoutSessionRequest;
 import com.switchpay.gateway.dto.CheckoutSessionResponse;
+import com.switchpay.gateway.dto.CheckoutSummaryResponse;
 import com.switchpay.gateway.entity.CheckoutSession;
 import com.switchpay.gateway.entity.CheckoutSessionState;
 import com.switchpay.gateway.entity.Merchant;
@@ -77,6 +79,33 @@ public class CheckoutSessionService {
         return sessions.stream()
                 .map(CheckoutSessionResponse::from)
                 .toList();
+    }
+
+    // C5: the pay page shows this before the buyer pays.
+    // Any BUYER may read it (they got the link); a SELLER only for their own merchant.
+    @Transactional
+    public CheckoutSummaryResponse getSummary(String token, Long currentUserId, boolean isSeller) {
+        CheckoutSession session = checkoutSessionRepository.findByToken(token)
+                .orElseThrow(() -> new NotFoundException("Checkout session not found"));
+        Merchant merchant = merchantRepository.findById(session.getMerchantId())
+                .orElseThrow(() -> new NotFoundException("Merchant not found"));
+
+        if (isSeller && !merchant.getUserId().equals(currentUserId)) {
+            throw new ForbiddenException("You can only view your own checkout sessions");
+        }
+
+        if (session.isExpiredAt(Instant.now(clock))) {
+            session.expire();
+        }
+
+        return new CheckoutSummaryResponse(
+                merchant.getBusinessName(),
+                session.getAmount(),
+                session.getCurrency(),
+                session.getStatus(),
+                session.getExpiresAt(),
+                session.getTransactionRef()
+        );
     }
 
     private Merchant findSellerMerchant(Long sellerUserId) {
