@@ -1,13 +1,26 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../shared/auth/AuthContext.jsx";
+import Icon from "../../shared/brand/Icon.jsx";
+import AuthLayout, { Notice, PasswordField } from "./AuthLayout.jsx";
+
+// only send people back to in-app paths, never to an outside URL
+function safeReturnPath(from) {
+  const path = from?.pathname;
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return "/dashboard";
+  if (path === "/" || path === "/login" || path === "/register") return "/dashboard";
+  return `${path}${from.search || ""}`;
+}
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const isExpired = searchParams.get("expired") === "1";
   const isRegistered = searchParams.get("registered") === "1";
+  const returnTo = safeReturnPath(location.state?.from);
+  const goingToPay = returnTo.startsWith("/pay/");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +35,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      navigate("/", { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setErrorMsg(err?.message || "Invalid email or password");
       setFieldErrors(err?.fieldErrorMap || {});
@@ -32,110 +45,69 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <h1 className="text-3xl font-bold text-slate-900">SwitchPay</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Sign in to the Multi-Channel Banking & Payment Platform
-        </p>
-      </div>
+    <AuthLayout
+      title="Welcome back"
+      subtitle={goingToPay ? "Sign in to finish your payment." : "Sign in to your SwitchPay account."}
+      footer={
+        <>
+          New to SwitchPay?{" "}
+          <Link to="/register" className="font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-900">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      {isExpired && <Notice>Your session ended. Sign in again to continue.</Notice>}
+      {isRegistered && <Notice tone="ok">Your account is ready. Sign in with the email and password you chose.</Notice>}
+      {errorMsg && <Notice tone="error">{errorMsg}</Notice>}
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-sm rounded-xl border border-slate-200 sm:px-10">
-          {isExpired && (
-            <div
-              role="alert"
-              className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800"
-            >
-              Your session has expired or was signed out. Please sign in again.
-            </div>
-          )}
-
-          {isRegistered && (
-            <div
-              role="status"
-              className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800"
-            >
-              Account created successfully. Please sign in with your credentials.
-            </div>
-          )}
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700"
-            >
-              {errorMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <div>
-              <label
-                htmlFor="login-email"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Email address
-              </label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@switchpay.local"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              {fieldErrors.email && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              {fieldErrors.password && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full flex justify-center py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-            >
-              {submitting ? "Signing in..." : "Sign In"}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-slate-600">
-            Don&apos;t have an account?{" "}
-            <Link
-              to="/register"
-              className="font-semibold text-indigo-600 hover:text-indigo-500"
-            >
-              Create a BUYER or SELLER account
-            </Link>
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <div>
+          <label htmlFor="login-email" className="label">
+            Email
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            autoFocus
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            aria-invalid={fieldErrors.email ? "true" : "false"}
+            className={`field ${fieldErrors.email ? "!border-red-500" : ""}`}
+          />
+          {fieldErrors.email && <p className="mt-1.5 text-xs text-red-600">{fieldErrors.email}</p>}
         </div>
-      </div>
-    </div>
+
+        <PasswordField
+          id="login-password"
+          label="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          error={fieldErrors.password}
+        />
+
+        <button type="submit" disabled={submitting} className="btn-primary w-full !py-3">
+          {submitting ? (
+            <>
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+              Signing in
+            </>
+          ) : (
+            <>
+              Sign in
+              <Icon name="arrow" className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }

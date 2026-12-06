@@ -91,32 +91,32 @@ export default function BuyerTransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">
             Transaction History
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Filter and inspect transactions across ATM, Mobile, and Web Checkout channels.
+            Every payment across ATM, mobile and web, with its status.
           </p>
         </div>
         <button
           type="button"
           onClick={loadTransactions}
           disabled={loading}
-          className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="btn-ghost !py-2 text-[13px]"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       {/* C3 Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
           <div>
             <label
               htmlFor="filter-status"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Status
             </label>
@@ -127,7 +127,7 @@ export default function BuyerTransactionsPage() {
                 setStatusFilter(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="field"
             >
               <option value="">All Statuses</option>
               {ALL_STATUSES.map((st) => (
@@ -141,7 +141,7 @@ export default function BuyerTransactionsPage() {
           <div>
             <label
               htmlFor="filter-channel"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Channel
             </label>
@@ -152,7 +152,7 @@ export default function BuyerTransactionsPage() {
                 setChannelFilter(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="field"
             >
               <option value="">All Channels</option>
               {CHANNEL_CODES.map((ch) => (
@@ -166,7 +166,7 @@ export default function BuyerTransactionsPage() {
           <div>
             <label
               htmlFor="filter-from-date"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               From Date
             </label>
@@ -178,14 +178,14 @@ export default function BuyerTransactionsPage() {
                 setFromDate(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="field"
             />
           </div>
 
           <div>
             <label
               htmlFor="filter-to-date"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               To Date
             </label>
@@ -197,7 +197,7 @@ export default function BuyerTransactionsPage() {
                 setToDate(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="field"
             />
           </div>
 
@@ -205,7 +205,7 @@ export default function BuyerTransactionsPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="w-full px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50"
+              className="btn-ghost !py-2 text-[13px] w-full"
             >
               Clear Filters
             </button>
@@ -214,9 +214,9 @@ export default function BuyerTransactionsPage() {
       </div>
 
       {/* Paged Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">
             Transactions ({pageData.totalElements})
           </h2>
           <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -268,8 +268,8 @@ export default function BuyerTransactionsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-6 py-3">Reference</th>
                   <th className="px-6 py-3">Channel</th>
@@ -281,9 +281,9 @@ export default function BuyerTransactionsPage() {
                   <th className="px-6 py-3 text-right">Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {pageData.content.map((txn) => (
-                  <tr key={txn.reference} className="hover:bg-slate-50">
+                  <tr key={txn.reference} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-6 py-4 font-mono text-xs font-semibold text-indigo-700">
                       <Link
                         to={`/transactions/${txn.reference}`}
@@ -323,7 +323,7 @@ export default function BuyerTransactionsPage() {
                     <td className="px-6 py-4 text-right">
                       <Link
                         to={`/transactions/${txn.reference}`}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100"
+                        className="btn-ghost !px-3 !py-1 text-xs"
                       >
                         Track
                       </Link>
@@ -349,7 +349,7 @@ export default function BuyerTransactionsPage() {
               type="button"
               disabled={page <= 0 || loading}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              className="btn-ghost !py-2 text-[13px]"
             >
               Previous
             </button>
@@ -361,7 +361,7 @@ export default function BuyerTransactionsPage() {
                 page + 1 >= pageData.totalPages
               }
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              className="btn-ghost !py-2 text-[13px]"
             >
               Next
             </button>

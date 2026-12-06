@@ -1,3 +1,188 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/jetbrains-mono";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-slate-900 antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: #6fedb3;
+    color: #0d0d0c;
+  }
+
+  :focus-visible {
+    outline: 2px solid #14c97f;
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply transition-colors duration-150;
+  }
+
+  /* numbers line up in tables and balances */
+  .font-mono,
+  td,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the app's rounded-lg/xl cards read softer with a hairline */
+  table {
+    @apply text-[13px];
+  }
+
+  th {
+    @apply font-medium text-slate-500 text-[11px] uppercase tracking-wider;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em];
+  }
+
+  .display {
+    @apply font-display font-medium;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .container-x {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink-600 text-white hover:bg-ink-700 active:scale-[0.98];
+  }
+
+  .btn-light {
+    @apply btn bg-white text-ink-900 hover:bg-slate-100 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn border border-slate-300 bg-transparent text-slate-900 hover:border-slate-900;
+  }
+
+  .btn-ghost-dark {
+    @apply btn border border-white/15 bg-white/[0.03] text-white hover:border-white/40 hover:bg-white/[0.06];
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-soft;
+  }
+
+  .field {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-900 focus:outline-none focus:ring-4 focus:ring-signal-400/25;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+  }
+
+  .link-underline {
+    @apply bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 ease-out hover:bg-[length:100%_1px];
+    background-image: linear-gradient(currentColor, currentColor);
+  }
+
+  .grid-lines {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .grid-lines-light {
+    background-image: linear-gradient(to right, rgba(13, 13, 12, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(13, 13, 12, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* scroll reveal: elements start hidden, the Reveal hook adds .is-in */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer utilities {
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* thin scrollbars inside the app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d0cdc5 transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Older screens: give their solid and outline action buttons the same pill shape as the rest of the app. */
+main button.rounded-lg[class*="bg-indigo-6"],
+main a.rounded-lg[class*="bg-indigo-6"],
+main button.rounded-lg[class*="bg-emerald-6"],
+main button.rounded-lg[class*="bg-red-6"],
+main button.rounded-lg.bg-white[class*="border-slate-3"],
+main a.rounded-lg.bg-white[class*="border-slate-3"] {
+  border-radius: 9999px;
+}

@@ -1,10 +1,15 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./shared/auth/ProtectedRoute.jsx";
 import { ROLES } from "./shared/auth/roles.js";
 import AppShell from "./shared/layout/AppShell.jsx";
 import Forbidden from "./shared/layout/Forbidden.jsx";
 import NotFound from "./shared/layout/NotFound.jsx";
+import SiteLayout from "./features/site/SiteLayout.jsx";
+import HomePage from "./features/site/HomePage.jsx";
+import BusinessPage from "./features/site/BusinessPage.jsx";
+import SecurityPage from "./features/site/SecurityPage.jsx";
+import { useAuth } from "./shared/auth/AuthContext.jsx";
 import LoginPage from "./features/auth/LoginPage.jsx";
 import RegisterPage from "./features/auth/RegisterPage.jsx";
 import DashboardPage from "./features/dashboard/DashboardPage.jsx";
@@ -16,21 +21,48 @@ import BuyerTransactionsPage from "./features/buyer/transactions/BuyerTransactio
 import TransactionDetailPage from "./features/buyer/transactions/TransactionDetailPage.jsx";
 import AdminUsersPage from "./features/admin/users/AdminUsersPage.jsx";
 import AdminAuditPage from "./features/admin/audit/AdminAuditPage.jsx";
+import MerchantPage from "./features/seller/merchant/MerchantPage.jsx";
+import CheckoutSessionsPage from "./features/seller/checkout-sessions/CheckoutSessionsPage.jsx";
+import SettlementsPage from "./features/seller/settlements/SettlementsPage.jsx";
+import OpsPage from "./features/admin/ops/OpsPage.jsx";
+import AdminChannelsPage from "./features/admin/channels/AdminChannelsPage.jsx";
+import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
+import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
+import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
+import RefundsPage from "./features/refunds/RefundsPage.jsx";
 
-function PlaceholderScreen({ title, description }) {
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
-    </div>
-  );
+// signed-in people skip the sign-in and sign-up screens
+function GuestOnly({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
 }
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {/* Public website */}
+      <Route element={<SiteLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/business" element={<BusinessPage />} />
+        <Route path="/security" element={<SecurityPage />} />
+      </Route>
+
+      <Route
+        path="/login"
+        element={
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <GuestOnly>
+            <RegisterPage />
+          </GuestOnly>
+        }
+      />
 
       <Route
         element={
@@ -39,7 +71,7 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<DashboardPage />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="forbidden" element={<Forbidden />} />
 
         {/* Buyer routes */}
@@ -97,10 +129,7 @@ export default function AppRoutes() {
           path="merchant"
           element={
             <ProtectedRoute roles={[ROLES.SELLER]}>
-              <PlaceholderScreen
-                title="Merchant Profile"
-                description="Register and manage merchant account details."
-              />
+              <MerchantPage />
             </ProtectedRoute>
           }
         />
@@ -108,10 +137,7 @@ export default function AppRoutes() {
           path="checkout-sessions"
           element={
             <ProtectedRoute roles={[ROLES.SELLER]}>
-              <PlaceholderScreen
-                title="Checkout Sessions"
-                description="Create checkout sessions and copy payment links."
-              />
+              <CheckoutSessionsPage />
             </ProtectedRoute>
           }
         />
@@ -119,10 +145,7 @@ export default function AppRoutes() {
           path="settlements"
           element={
             <ProtectedRoute roles={[ROLES.SELLER, ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Settlements"
-                description="View settlement batches and trigger settlement runs."
-              />
+              <SettlementsPage />
             </ProtectedRoute>
           }
         />
@@ -130,10 +153,7 @@ export default function AppRoutes() {
           path="refunds"
           element={
             <ProtectedRoute roles={[ROLES.SELLER, ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Refunds"
-                description="Issue partial or full refunds on completed merchant payments."
-              />
+              <RefundsPage />
             </ProtectedRoute>
           }
         />
@@ -143,10 +163,7 @@ export default function AppRoutes() {
           path="admin/ops"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Operational Monitoring"
-                description="Transaction summary counts, failed transactions, and stuck pending queue."
-              />
+              <OpsPage />
             </ProtectedRoute>
           }
         />
@@ -154,10 +171,7 @@ export default function AppRoutes() {
           path="admin/ledger"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Double-Entry Ledger"
-                description="Reconcile immutable debit and credit ledger entries."
-              />
+              <AdminLedgerPage />
             </ProtectedRoute>
           }
         />
@@ -165,10 +179,7 @@ export default function AppRoutes() {
           path="admin/adjustments"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Adjustments & Reversals"
-                description="Review transaction adjustments and execute reversals."
-              />
+              <AdminAdjustmentsPage />
             </ProtectedRoute>
           }
         />
@@ -176,10 +187,7 @@ export default function AppRoutes() {
           path="admin/accounts"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Account Administration"
-                description="Create, freeze, or close customer banking accounts."
-              />
+              <AdminAccountsPage />
             </ProtectedRoute>
           }
         />
@@ -187,10 +195,7 @@ export default function AppRoutes() {
           path="admin/channels"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Channel Registry"
-                description="Manage ATM, Mobile, and Web channels."
-              />
+              <AdminChannelsPage />
             </ProtectedRoute>
           }
         />

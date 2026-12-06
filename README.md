@@ -157,6 +157,7 @@ SwitchPay uses **PostgreSQL 16** with **Flyway** owning all schema migrations (`
 | `V5` | `V5__ledger_adjustments_schema.sql` | Sakal | `ledger_entries`, `transaction_adjustments` |
 | `V6` | `V6__settlements_schema.sql` | Ruhan | `settlements`, `settlement_items` |
 | `V7` | `V7__seed_reference_data.sql` | Sharif | Default roles (`ADMIN`, `SELLER`, `BUYER`), system accounts (`SYS-CASH`, `SYS-MERCHANT-PAYABLE`), default channels (`ATM`, `MOBILE`, `WEB`) |
+| `V8` | `V8__checkout_session_transaction_ref.sql` | Ruhan | `checkout_sessions.transaction_ref` (C6: paid session keeps its transaction reference) |
 
 ---
 
@@ -176,6 +177,7 @@ All controllers enforce `@PreAuthorize` at the method level and return uniform `
 | `GET` | `/api/transactions` | `BUYER` (own), `ADMIN` (all) | Paged filtered list (`page`, `size`, `status`, `channel`, `from`, `to`) (C3) |
 | `GET` | `/api/transactions/{ref}` | Owner or `ADMIN` | Transaction detail and status tracking |
 | `GET` | `/actuator/health`, `/actuator/info` | `permitAll` | Container and Render health check |
+| `GET` | `/actuator/**` (everything else) | `ADMIN` | Locked down; only `/actuator/prometheus` is opened, in the `docker` profile |
 
 ### Core Banking, Ledger & Adjustments (`Sakal`)
 
@@ -203,9 +205,24 @@ All controllers enforce `@PreAuthorize` at the method level and return uniform `
 | `POST` / `GET` | `/api/checkout-sessions` | `SELLER` | Create/list own checkout sessions (includes `transactionRef` once `PAID`, C6) |
 | `GET` | `/api/checkout-sessions/{token}` | `SELLER` (own), `BUYER` | Public checkout summary before paying (C5) |
 | `GET` / `POST` | `/api/settlements`, `/api/settlements/run` | `SELLER` (own list), `ADMIN` (run) | Settlement history and batch execution |
-| `GET` | `/api/ops/transactions`, `/summary`, `/failed`, `/stuck`, `/audit-logs` | `ADMIN` | Operational monitoring and audit log viewer |
+| `GET` | `/api/ops/transactions` | `ADMIN` | Filter transactions by `status`, `channel`, `from`, `to` (paged) |
+| `GET` | `/api/ops/summary` | `ADMIN` | Count of transactions per status, total and stuck `PENDING` (E7) |
+| `GET` | `/api/ops/failed` | `ADMIN` | `FAILED` transactions, newest first |
+| `GET` | `/api/ops/stuck?olderThanMinutes=15` | `ADMIN` | `PENDING` transactions older than N minutes |
+| `GET` | `/api/ops/audit-logs` | `ADMIN` | Audit trail (read through `AuditPort`), newest first |
 
-- **Postman Collection**: Import [`docs/postman/`](docs/postman/) for pre-configured module folders, environment variables, and the end-to-end smoke folder.
+### Postman Collection
+
+[`docs/postman/`](docs/postman/) has one folder per module plus two runnable folders:
+
+1. Import `SwitchPay.postman_collection.json` and `SwitchPay.local.postman_environment.json`, select **SwitchPay Local**.
+2. Put the `ADMIN_PASSWORD` value into the environment `password` (never commit it).
+3. **`Smoke`**: health, OpenAPI, admin login, ops summary, seeded channels (C7), actuator lock.
+4. **`Demo Seed`**: on a fresh database, creates a demo buyer and seller, accounts, a merchant, a 500 BDT checkout, pays it and runs settlement (E3 + E4). Variables (`token`, `merchantId`, `checkoutToken`, `txnRef`) are saved by test scripts so later requests just work.
+
+```bash
+npx newman run docs/postman/SwitchPay.postman_collection.json -e docs/postman/SwitchPay.local.postman_environment.json --env-var password=<admin password> --folder Smoke
+```
 
 ---
 
@@ -247,6 +264,30 @@ docker compose up --build
    npm run dev
    ```
    Open `http://localhost:5173/` (Vite proxies `/api` to `http://localhost:8080`).
+
+### Default Users & Demo Logins
+
+When running with `SPRING_PROFILES_ACTIVE=demo` (or initialized via `AdminBootstrap` and `DemoDataLoader`):
+
+| Role | Email | Password | Pre-funded Accounts / Notes |
+| :--- | :--- | :--- | :--- |
+| **`ADMIN`** | `admin@switchpay.local` | `DemoAdmin123!` *(or `ADMIN_PASSWORD` from `.env`)* | Full operations & platform visibility, ledger statements, settlement runs |
+| **`SELLER`** | `seller@switchpay.local` | `DemoSeller123!` | Owns `Demo Electronics Store`, settlement account `ACC-SELLER-01` |
+| **`BUYER`** | `buyer@switchpay.local` | `DemoBuyer123!` | Funded accounts `ACC-1001` (50,000 BDT) and `ACC-2001` (50,000 BDT) |
+
+### How to Run Tests
+
+```bash
+# 1. Run all Unit Tests (fast Mockito execution, no database required)
+mvn test
+
+# 2. Run a specific test class or pattern
+mvn test -Dtest=LedgerServiceTest
+mvn test -Dtest=*ServiceTest
+
+# 3. Run full verification including Integration Tests (requires PostgreSQL on port 5432)
+mvn -B verify
+```
 
 ### Environment Variables (`.env.example`)
 
@@ -350,5 +391,69 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 ## 9. Operational Monitoring & Second Deployment (Bonus)
 
-- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed on management port `8081` in the `docker` profile only and scraped every 5s by Prometheus with a provisioned Grafana dashboard (`docker compose --profile monitoring up --build`).
-- **Second Deployment (`docs/readme-second-deploy`)**: Identical Docker image deployed on a secondary platform with managed PostgreSQL and verified via `/actuator/health` and `/`.
+### 9.1 Operational Monitoring (F9)
+
+- **Ops API** (`/api/ops/*`, ADMIN): summary cards, filters, failed and stuck lists, audit logs. The monitoring module reads transactions only through `TransactionQueryPort` and audit logs only through `AuditPort`.
+- **Ops screen** (`/admin/ops`): summary cards, transaction search, failed and stuck tables. A `SELLER` opening it gets the Forbidden page.
+- **Metrics** (`MetricsListener`, Observer on `TransactionCompletedEvent`, Micrometer):
+
+| Metric | Type | Meaning |
+| :--- | :--- | :--- |
+| `switchpay.transactions` | Counter, tags `channel`, `type`, `status` | Transactions finished by the switch |
+| `switchpay.switch.latency` | Timer | Time from transaction created to finished |
+| `switchpay.transactions.pending` | Gauge | Transactions still `PENDING` |
+
+  Only `health` and `info` are exposed and public; in the `docker` profile `/actuator/prometheus` is also exposed so Prometheus can scrape these metrics (see below).
+
+#### Prometheus and Grafana (`chore/monitoring-stack`, Bonus)
+
+- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile and opened without login only by `docker-compose.yml` (`SWITCHPAY_METRICS_PROMETHEUS_PUBLIC`), so Render and Koyeb keep it ADMIN only. It stays on the app port, so the CI health check on `8080/actuator/health` keeps working. Prometheus scrapes it every 5s inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
+
+  ```bash
+  docker compose --profile monitoring up --build
+  # Prometheus: http://localhost:9090   Grafana: http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD)
+  ```
+
+### 9.2 Secondary Deployment Architecture (`docs/readme-second-deploy`)
+
+To satisfy high availability and multi-platform disaster recovery, SwitchPay is configured and documented for deployment across two independent cloud environments:
+
+| Deployment Specification | Primary Platform (Production) | Secondary Platform (Disaster Recovery & Hot Standby) |
+|---|---|---|
+| **Platform Name** | **Render PaaS** | **Koyeb Serverless Container Engine** |
+| **Live App URL** | `https://switchpay.onrender.com` | `https://switchpay-app.koyeb.app` |
+| **Database** | Render Managed PostgreSQL 16 | Neon Serverless Managed PostgreSQL 16 |
+| **Compute Engine** | Linux Container Service | MicroVM Container Runtime |
+| **Cold Start / Sleep** | Sleeps after ~15m inactivity on free plan | Fast resume on HTTP traffic |
+| **Deployment Trigger** | GitHub Actions `deploy` hook on push to `main` | Automatic GitHub deployment or Koyeb CLI redeploy |
+
+#### Environment Variables Configuration
+Both platforms run the same multi-stage Docker image built from `Dockerfile` without any code changes:
+
+```bash
+SPRING_PROFILES_ACTIVE=docker,demo
+SPRING_DATASOURCE_URL=jdbc:postgresql://<neon-host>:5432/switchpay?sslmode=require
+SPRING_DATASOURCE_USERNAME=<db-username>
+SPRING_DATASOURCE_PASSWORD=<db-password>
+JWT_SECRET=<32+-character-random-secret>
+JWT_EXPIRATION_MINUTES=60
+ADMIN_EMAIL=admin@switchpay.local
+ADMIN_PASSWORD=<admin-password>
+SERVER_PORT=8080
+```
+
+#### Redeployment Steps
+- **Automatic**: Push/merge to `main` triggers a rolling container rebuild.
+- **Manual CLI Redeploy**:
+  ```bash
+  koyeb service redeploy switchpay-service/switchpay-app
+  ```
+
+#### Verification Commands
+```bash
+# 1. Confirm health endpoint returns {"status":"UP"}
+curl -fsS https://switchpay-app.koyeb.app/actuator/health
+
+# 2. Confirm React UI is served at /
+curl -fsS https://switchpay-app.koyeb.app/ | grep 'id="root"'
+```
