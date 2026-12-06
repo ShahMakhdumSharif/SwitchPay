@@ -33,7 +33,7 @@ public class SecurityConfig {
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
-    // true only in the docker profile, so the Prometheus container can scrape without a JWT
+    // true only in docker-compose.yml, so the Prometheus container can scrape without a JWT
     private final boolean prometheusPublic;
 
     public SecurityConfig(JwtAuthFilter jwtAuthFilter, ObjectMapper objectMapper, Clock clock,
