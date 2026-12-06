@@ -177,6 +177,7 @@ All controllers enforce `@PreAuthorize` at the method level and return uniform `
 | `GET` | `/api/transactions` | `BUYER` (own), `ADMIN` (all) | Paged filtered list (`page`, `size`, `status`, `channel`, `from`, `to`) (C3) |
 | `GET` | `/api/transactions/{ref}` | Owner or `ADMIN` | Transaction detail and status tracking |
 | `GET` | `/actuator/health`, `/actuator/info` | `permitAll` | Container and Render health check |
+| `GET` | `/actuator/**` (everything else) | `ADMIN` | Locked down; only `/actuator/prometheus` is opened, in the `docker` profile |
 
 ### Core Banking, Ledger & Adjustments (`Sakal`)
 
@@ -204,9 +205,24 @@ All controllers enforce `@PreAuthorize` at the method level and return uniform `
 | `POST` / `GET` | `/api/checkout-sessions` | `SELLER` | Create/list own checkout sessions (includes `transactionRef` once `PAID`, C6) |
 | `GET` | `/api/checkout-sessions/{token}` | `SELLER` (own), `BUYER` | Public checkout summary before paying (C5) |
 | `GET` / `POST` | `/api/settlements`, `/api/settlements/run` | `SELLER` (own list), `ADMIN` (run) | Settlement history and batch execution |
-| `GET` | `/api/ops/transactions`, `/summary`, `/failed`, `/stuck`, `/audit-logs` | `ADMIN` | Operational monitoring and audit log viewer |
+| `GET` | `/api/ops/transactions` | `ADMIN` | Filter transactions by `status`, `channel`, `from`, `to` (paged) |
+| `GET` | `/api/ops/summary` | `ADMIN` | Count of transactions per status, total and stuck `PENDING` (E7) |
+| `GET` | `/api/ops/failed` | `ADMIN` | `FAILED` transactions, newest first |
+| `GET` | `/api/ops/stuck?olderThanMinutes=15` | `ADMIN` | `PENDING` transactions older than N minutes |
+| `GET` | `/api/ops/audit-logs` | `ADMIN` | Audit trail (read through `AuditPort`), newest first |
 
-- **Postman Collection**: Import [`docs/postman/`](docs/postman/) for pre-configured module folders, environment variables, and the end-to-end smoke folder.
+### Postman Collection
+
+[`docs/postman/`](docs/postman/) has one folder per module plus two runnable folders:
+
+1. Import `SwitchPay.postman_collection.json` and `SwitchPay.local.postman_environment.json`, select **SwitchPay Local**.
+2. Put the `ADMIN_PASSWORD` value into the environment `password` (never commit it).
+3. **`Smoke`**: health, OpenAPI, admin login, ops summary, seeded channels (C7), actuator lock.
+4. **`Demo Seed`**: on a fresh database, creates a demo buyer and seller, accounts, a merchant, a 500 BDT checkout, pays it and runs settlement (E3 + E4). Variables (`token`, `merchantId`, `checkoutToken`, `txnRef`) are saved by test scripts so later requests just work.
+
+```bash
+npx newman run docs/postman/SwitchPay.postman_collection.json -e docs/postman/SwitchPay.local.postman_environment.json --env-var password=<admin password> --folder Smoke
+```
 
 ---
 
@@ -375,9 +391,28 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 ## 9. Operational Monitoring & Second Deployment (Bonus)
 
-### 9.1 Operational Monitoring (`chore/monitoring-stack`)
-- **Actuator Endpoints**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly for health probes.
-- **Prometheus Metrics**: `/actuator/prometheus` is exposed on management port `8081` in the `docker` profile and scraped every 5s by Prometheus with a provisioned Grafana dashboard (`docker compose --profile monitoring up --build`).
+### 9.1 Operational Monitoring (F9)
+
+- **Ops API** (`/api/ops/*`, ADMIN): summary cards, filters, failed and stuck lists, audit logs. The monitoring module reads transactions only through `TransactionQueryPort` and audit logs only through `AuditPort`.
+- **Ops screen** (`/admin/ops`): summary cards, transaction search, failed and stuck tables. A `SELLER` opening it gets the Forbidden page.
+- **Metrics** (`MetricsListener`, Observer on `TransactionCompletedEvent`, Micrometer):
+
+| Metric | Type | Meaning |
+| :--- | :--- | :--- |
+| `switchpay.transactions` | Counter, tags `channel`, `type`, `status` | Transactions finished by the switch |
+| `switchpay.switch.latency` | Timer | Time from transaction created to finished |
+| `switchpay.transactions.pending` | Gauge | Transactions still `PENDING` |
+
+  Only `health` and `info` are exposed and public; in the `docker` profile `/actuator/prometheus` is also exposed so Prometheus can scrape these metrics (see below).
+
+#### Prometheus and Grafana (`chore/monitoring-stack`, Bonus)
+
+- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile and opened without login only by `docker-compose.yml` (`SWITCHPAY_METRICS_PROMETHEUS_PUBLIC`), so Render and Koyeb keep it ADMIN only. It stays on the app port, so the CI health check on `8080/actuator/health` keeps working. Prometheus scrapes it every 5s inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
+
+  ```bash
+  docker compose --profile monitoring up --build
+  # Prometheus: http://localhost:9090   Grafana: http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD)
+  ```
 
 ### 9.2 Secondary Deployment Architecture (`docs/readme-second-deploy`)
 
