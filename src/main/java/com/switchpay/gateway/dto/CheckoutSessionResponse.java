@@ -13,7 +13,9 @@ public record CheckoutSessionResponse(
         String currency,
         CheckoutSessionState status,
         Instant expiresAt,
-        Instant createdAt
+        Instant createdAt,
+        // C6: filled once the session is PAID
+        String transactionRef
 ) {
 
     public static CheckoutSessionResponse from(CheckoutSession session) {
@@ -25,7 +27,8 @@ public record CheckoutSessionResponse(
                 session.getCurrency(),
                 session.getStatus(),
                 session.getExpiresAt(),
-                session.getCreatedAt()
+                session.getCreatedAt(),
+                session.getTransactionRef()
         );
     }
 }
