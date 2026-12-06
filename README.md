@@ -407,12 +407,17 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 #### Prometheus and Grafana (`chore/monitoring-stack`, Bonus)
 
-- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile and opened without login only by `docker-compose.yml` (`SWITCHPAY_METRICS_PROMETHEUS_PUBLIC`), so Render and Koyeb keep it ADMIN only. It stays on the app port, so the CI health check on `8080/actuator/health` keeps working. Prometheus scrapes it every 5s inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
+- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile and opened without login only by `docker-compose.yml` (`SWITCHPAY_METRICS_PROMETHEUS_PUBLIC`), so Render and Koyeb keep it ADMIN only. It stays on the app port, so the CI health check on `8080/actuator/health` keeps working. Prometheus scrapes it every 5s inside the compose network. Every metric carries the label `application="switchpay"`. Grafana is provisioned with a SwitchPay dashboard:
+  - stat cards with a trend line: transactions total, approved, declined, `PENDING` now, registrations (`POST /api/auth/register` 201) and failed logins (`POST /api/auth/login` 401)
+  - graphs: HTTP request rate, p95 latency (HTTP and switch), transactions by status, transactions by channel, JVM memory (heap / non-heap) and HTTP responses by status code
 
   ```bash
   docker compose --profile monitoring up --build
   # Prometheus: http://localhost:9090   Grafana: http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD)
+  # if 8080 or 5432 is already used on your machine, set APP_PORT / DB_PORT in .env
   ```
+
+  Screenshots from a local run are in [`docs/evidence/monitoring/`](docs/evidence/monitoring/): Prometheus target health (`prom-targets.png`), `up` and `jvm_memory_used_bytes` queries (`prom-queries.png`), SwitchPay metrics in Prometheus (`prom-switchpay-metrics.png`) and the Grafana dashboard (`grafana-dashboard.png`, `grafana-dashboard-full.png`).
 
 ### 9.2 Secondary Deployment Architecture (`docs/readme-second-deploy`)
 

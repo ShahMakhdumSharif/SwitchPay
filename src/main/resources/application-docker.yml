@@ -4,6 +4,9 @@ management:
       exposure:
         include: health,info,prometheus
   metrics:
+    tags:
+      # every metric gets application="switchpay", so Prometheus queries can filter by app
+      application: switchpay
     distribution:
       # buckets so Grafana can draw p95 latency
       percentiles-histogram:
