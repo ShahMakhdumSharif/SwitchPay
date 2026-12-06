@@ -1,26 +1,32 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Icon from "../brand/Icon.jsx";
 
-export default function NotFound() {
+export function ErrorScreen({ code, title, body, children }) {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-          HTTP 404 • Not Found
-        </span>
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">Page Not Found</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          The page you are looking for does not exist or has moved.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/"
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700"
-          >
-            Go to Dashboard
+    <div className="flex min-h-[65vh] items-center justify-center">
+      <div className="max-w-md text-center">
+        <p className="font-display text-[120px] font-medium leading-none tracking-[-0.06em] text-slate-200">{code}</p>
+        <h1 className="mt-2 font-display text-3xl font-medium tracking-tighter text-slate-950">{title}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-slate-500">{body}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          <Link to="/dashboard" className="btn-primary">
+            <Icon name="arrow" className="h-4 w-4 rotate-180" />
+            Back to overview
           </Link>
+          {children}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NotFound() {
+  return (
+    <ErrorScreen
+      code="404"
+      title="This page does not exist"
+      body="The link may be old or mistyped. Everything you need is in the menu on the left."
+    />
   );
 }
