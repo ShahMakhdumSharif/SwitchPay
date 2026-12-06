@@ -1,0 +1,61 @@
+flowchart TD
+    START([Customer opens or signs in]) --> AUTH{Authenticated?}
+    AUTH -- No --> ACCOUNT[Register buyer or sign in]
+    ACCOUNT --> JWT[Issue JWT and load role-specific workspace]
+    AUTH -- Yes --> ROLE
+    JWT --> ROLE{Role-specific workspace}
+    ROLE -- Buyer --> CHANNEL{Choose transaction channel}
+    ROLE -- Seller --> SESSION[Create checkout session]
+    SESSION --> LINK[Share payment link]
+    LINK --> CHECKOUT
+    ROLE -- Admin --> ADMINOPS{Admin action}
+    ADMINOPS -- Monitor --> REVIEW[Review operations, audit, and ledger]
+    ADMINOPS -- Settle --> BATCH[Run settlement batch]
+    REVIEW --> DONE
+
+    CHANNEL -- ATM --> ATM[ATM inquiry or withdrawal]
+    CHANNEL -- Mobile --> TRANSFER[Account transfer]
+    CHANNEL -- Web checkout --> CHECKOUT[Open merchant payment link]
+
+    ATM --> REQUEST[Submit request with idempotency key]
+    TRANSFER --> REQUEST
+    CHECKOUT --> REQUEST
+    REQUEST --> ADAPTER[Validate active channel and normalize request]
+    ADAPTER --> EXISTING{Idempotency key already seen?}
+    EXISTING -- Yes --> RESPONSE[Return existing transaction result]
+    EXISTING -- No --> PENDING[Persist transaction as PENDING]
+    PENDING --> RULES[Run account, transaction-limit, and funds rules]
+    RULES --> AUTHZ{Rules approve?}
+
+    AUTHZ -- No --> DECLINE[Mark DECLINED and record reason]
+    AUTHZ -- Yes --> ROUTE[Route by transaction type]
+    ROUTE --> HANDLER{Handler result}
+    HANDLER -- Error --> FAILED[Mark FAILED]
+    HANDLER -- Approved --> APPROVED[Mark APPROVED and apply account or checkout changes]
+    HANDLER -- Declined --> DECLINED[Mark DECLINED]
+
+    DECLINE --> EVENT[Publish completion event and audit outcome]
+    FAILED --> EVENT
+    DECLINED --> EVENT
+    APPROVED --> EVENT
+    EVENT --> LEDGER{Approved financial transaction?}
+    LEDGER -- Yes --> POST[Post balanced debit and credit entries]
+    LEDGER -- No --> MONITOR[Update metrics and operational visibility]
+    POST --> MERCHANT{Merchant payment?}
+    MERCHANT -- Yes --> QUEUE[Queue payment for merchant settlement]
+    MERCHANT -- No --> MONITOR
+    QUEUE --> MONITOR
+    MONITOR --> RESPONSE
+    RESPONSE --> HISTORY[Show receipt and transaction history]
+
+    HISTORY --> AFTER{Follow-up action?}
+    AFTER -- No --> DONE([Complete])
+    AFTER -- Refund or reversal --> ADJUST[Authorized seller or admin requests adjustment]
+    ADJUST --> VALIDATE[Validate original transaction and adjustment rules]
+    VALIDATE --> ADJLEDGER[Post opposing ledger entries and update balances or settlement]
+    ADJLEDGER --> ADJAUDIT[Record adjustment and audit trail]
+    ADJAUDIT --> DONE
+    QUEUE --> READY[Payment awaits settlement batch]
+    READY --> BATCH
+    BATCH --> PAYOUT[Record settlement for merchant]
+    PAYOUT --> DONE
