@@ -20,19 +20,11 @@ import MerchantPage from "./features/seller/merchant/MerchantPage.jsx";
 import CheckoutSessionsPage from "./features/seller/checkout-sessions/CheckoutSessionsPage.jsx";
 import SettlementsPage from "./features/seller/settlements/SettlementsPage.jsx";
 import OpsPage from "./features/admin/ops/OpsPage.jsx";
+import AdminChannelsPage from "./features/admin/channels/AdminChannelsPage.jsx";
 import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
 import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
 import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
 import RefundsPage from "./features/refunds/RefundsPage.jsx";
-
-function PlaceholderScreen({ title, description }) {
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
-    </div>
-  );
-}
 
 export default function AppRoutes() {
   return (
@@ -171,10 +163,7 @@ export default function AppRoutes() {
           path="admin/channels"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Channel Registry"
-                description="Manage ATM, Mobile, and Web channels."
-              />
+              <AdminChannelsPage />
             </ProtectedRoute>
           }
         />
