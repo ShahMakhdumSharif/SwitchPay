@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://switchpay-y7h6.onrender.com/api/$1"
+    }
+  ]
+}
