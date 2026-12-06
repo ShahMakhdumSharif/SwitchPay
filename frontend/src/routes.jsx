@@ -16,6 +16,10 @@ import BuyerTransactionsPage from "./features/buyer/transactions/BuyerTransactio
 import TransactionDetailPage from "./features/buyer/transactions/TransactionDetailPage.jsx";
 import AdminUsersPage from "./features/admin/users/AdminUsersPage.jsx";
 import AdminAuditPage from "./features/admin/audit/AdminAuditPage.jsx";
+import MerchantPage from "./features/seller/merchant/MerchantPage.jsx";
+import CheckoutSessionsPage from "./features/seller/checkout-sessions/CheckoutSessionsPage.jsx";
+import SettlementsPage from "./features/seller/settlements/SettlementsPage.jsx";
+import OpsPage from "./features/admin/ops/OpsPage.jsx";
 import AdminLedgerPage from "./features/admin/ledger/AdminLedgerPage.jsx";
 import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsPage.jsx";
 import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
@@ -101,10 +105,7 @@ export default function AppRoutes() {
           path="merchant"
           element={
             <ProtectedRoute roles={[ROLES.SELLER]}>
-              <PlaceholderScreen
-                title="Merchant Profile"
-                description="Register and manage merchant account details."
-              />
+              <MerchantPage />
             </ProtectedRoute>
           }
         />
@@ -112,10 +113,7 @@ export default function AppRoutes() {
           path="checkout-sessions"
           element={
             <ProtectedRoute roles={[ROLES.SELLER]}>
-              <PlaceholderScreen
-                title="Checkout Sessions"
-                description="Create checkout sessions and copy payment links."
-              />
+              <CheckoutSessionsPage />
             </ProtectedRoute>
           }
         />
@@ -123,10 +121,7 @@ export default function AppRoutes() {
           path="settlements"
           element={
             <ProtectedRoute roles={[ROLES.SELLER, ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Settlements"
-                description="View settlement batches and trigger settlement runs."
-              />
+              <SettlementsPage />
             </ProtectedRoute>
           }
         />
@@ -144,10 +139,7 @@ export default function AppRoutes() {
           path="admin/ops"
           element={
             <ProtectedRoute roles={[ROLES.ADMIN]}>
-              <PlaceholderScreen
-                title="Operational Monitoring"
-                description="Transaction summary counts, failed transactions, and stuck pending queue."
-              />
+              <OpsPage />
             </ProtectedRoute>
           }
         />
