@@ -296,7 +296,7 @@ export default function AdminAccountsPage() {
                 htmlFor="acc-balance"
                 className="label"
               >
-                Initial Balance (BDT)
+                Opening deposit (BDT)
               </label>
               <input
                 id="acc-balance"

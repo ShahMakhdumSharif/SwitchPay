@@ -141,8 +141,8 @@ function SiteFooter() {
     {
       title: "Customers",
       links: [
-        { to: "/register", label: "Open a buyer account" },
-        { to: "/register?role=SELLER", label: "Register a business" },
+        { to: "/register", label: "Open a personal account" },
+        { to: "/register?role=SELLER", label: "Open a business account" },
         { to: "/login", label: "Sign in" },
       ],
     },
@@ -162,7 +162,7 @@ function SiteFooter() {
         <div>
           <Logo tone="light" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/50">
-            A payment switch for Bangladesh. ATM, mobile and web payments, settled in taka on one ledger.
+            A bank for everyday money and small business in Bangladesh. Accounts, ATMs, mobile banking and payment links, on one ledger.
           </p>
           <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5">
             <span className="text-[12px] text-white/60">ATM · Mobile · Web checkout</span>
@@ -204,8 +204,8 @@ function SiteFooter() {
 }
 
 const TITLES = {
-  "/": "SwitchPay — Payments across every channel",
-  "/business": "Payment links for business · SwitchPay",
+  "/": "SwitchPay — Personal and business banking",
+  "/business": "Business accounts · SwitchPay",
   "/security": "Security · SwitchPay",
 };
 

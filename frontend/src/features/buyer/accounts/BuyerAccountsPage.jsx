@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatBdt } from "../../../shared/config.js";
+import { useAuth } from "../../../shared/auth/AuthContext.jsx";
+import { ROLES } from "../../../shared/auth/roles.js";
 import { fetchAccountBalance, fetchMyAccounts } from "./api.js";
 
 const ACCOUNT_STATUS_STYLES = {
@@ -10,6 +12,9 @@ const ACCOUNT_STATUS_STYLES = {
 };
 
 export default function BuyerAccountsPage() {
+  const { hasRole } = useAuth();
+  // Personal and business customers share this page; only personal accounts have a payment history.
+  const isBusiness = hasRole(ROLES.SELLER) && !hasRole(ROLES.BUYER);
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -79,7 +84,9 @@ export default function BuyerAccountsPage() {
             Accounts
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Your accounts and live balances, in taka.
+            {isBusiness
+              ? "Your business account and live balance, in taka. Payments from your links arrive here at the daily payout."
+              : "Your accounts and live balances, in taka."}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -92,10 +99,10 @@ export default function BuyerAccountsPage() {
             {loading ? "Refreshing..." : "Refresh Accounts"}
           </button>
           <Link
-            to="/transactions"
+            to={isBusiness ? "/settlements" : "/transactions"}
             className="btn-primary"
           >
-            View Transactions
+            {isBusiness ? "View payouts" : "View Transactions"}
           </Link>
         </div>
       </div>
@@ -180,7 +187,7 @@ export default function BuyerAccountsPage() {
       {/* Accounts List Section */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">Your Bank Accounts</h2>
+          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">{isBusiness ? "Your business account" : "Your accounts"}</h2>
           <span className="text-xs font-medium text-slate-500">
             {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
           </span>
@@ -209,10 +216,12 @@ export default function BuyerAccountsPage() {
         ) : accounts.length === 0 ? (
           <div className="p-8 text-center space-y-2">
             <p className="text-sm font-medium text-slate-700">
-              No bank accounts found for your profile yet.
+              {isBusiness ? "You don't have a business account yet." : "You don't have an account yet."}
             </p>
             <p className="text-xs text-slate-500">
-              You can still inquire an account balance above by entering its account number, or ask an administrator to provision a SAVINGS or CURRENT account.
+              {isBusiness
+                ? "SwitchPay opens your business account with an opening deposit. Add its number to your business profile so payouts reach it."
+                : "SwitchPay opens a Savings or Current account for you with your opening deposit. Once it does, it appears here and you can use it to pay, send money and withdraw cash."}
             </p>
           </div>
         ) : (

@@ -3,6 +3,8 @@ package com.switchpay.gateway.service;
 import com.switchpay.common.exception.ConflictException;
 import com.switchpay.common.exception.ForbiddenException;
 import com.switchpay.common.exception.NotFoundException;
+import com.switchpay.common.exception.UnprocessableException;
+import com.switchpay.common.port.AccountPort;
 import com.switchpay.gateway.dto.MerchantRequest;
 import com.switchpay.gateway.dto.MerchantResponse;
 import com.switchpay.gateway.entity.Merchant;
@@ -18,10 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class MerchantService {
 
     private final MerchantRepository merchantRepository;
+    private final AccountPort accountPort;
     private final Clock clock;
 
-    public MerchantService(MerchantRepository merchantRepository, Clock clock) {
+    public MerchantService(MerchantRepository merchantRepository, AccountPort accountPort, Clock clock) {
         this.merchantRepository = merchantRepository;
+        this.accountPort = accountPort;
         this.clock = clock;
     }
 
@@ -31,11 +35,12 @@ public class MerchantService {
         if (merchantRepository.existsByUserId(sellerUserId)) {
             throw new ConflictException("Merchant already registered for this seller");
         }
+        String payoutAccountNo = requirePayoutAccount(request.settlementAccountNo(), sellerUserId);
 
         Merchant merchant = new Merchant();
         merchant.setUserId(sellerUserId);
         merchant.setBusinessName(request.businessName());
-        merchant.setSettlementAccountNo(request.settlementAccountNo());
+        merchant.setSettlementAccountNo(payoutAccountNo);
         merchant.setStatus(MerchantStatus.ACTIVE);
         merchant.setCreatedAt(Instant.now(clock));
 
@@ -63,8 +68,10 @@ public class MerchantService {
     @Transactional
     public MerchantResponse update(Long id, MerchantRequest request, Long currentUserId, boolean isAdmin) {
         Merchant merchant = findOwnedMerchant(id, currentUserId, isAdmin);
+        // the payout account always has to belong to the business owner, even when an admin edits it
+        String payoutAccountNo = requirePayoutAccount(request.settlementAccountNo(), merchant.getUserId());
         merchant.setBusinessName(request.businessName());
-        merchant.setSettlementAccountNo(request.settlementAccountNo());
+        merchant.setSettlementAccountNo(payoutAccountNo);
         return MerchantResponse.from(merchant);
     }
 
@@ -83,5 +90,20 @@ public class MerchantService {
             throw new ForbiddenException("You can only access your own merchant");
         }
         return merchant;
+    }
+
+    // single bank: payouts go to one of the owner's own active accounts at this bank,
+    // otherwise settlement would have nowhere to pay and the money would stay held
+    private String requirePayoutAccount(String accountNo, Long ownerUserId) {
+        String trimmed = accountNo == null ? "" : accountNo.trim();
+        Long owner = accountPort.ownerOf(trimmed)
+                .orElseThrow(() -> new UnprocessableException("Payout account not found: " + trimmed));
+        if (!owner.equals(ownerUserId)) {
+            throw new UnprocessableException("Payout account must be your own business account");
+        }
+        if (!accountPort.validate(trimmed)) {
+            throw new UnprocessableException("Payout account is not active: " + trimmed);
+        }
+        return trimmed;
     }
 }

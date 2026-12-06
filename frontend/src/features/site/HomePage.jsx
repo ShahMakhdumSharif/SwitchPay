@@ -7,23 +7,23 @@ import { CheckItem, HeroScene, SectionLabel, TAccount } from "./parts.jsx";
 const CHANNELS = [
   {
     code: "ATM",
-    title: "Cash in, cash out",
-    body: "Withdrawals and deposits at any connected terminal. The balance check, the hold and the ledger post happen in one step, so a dropped connection never leaves cash unaccounted for.",
-    meta: ["Balance inquiry", "Withdraw", "Deposit"],
+    title: "Cash when you need it",
+    body: "Withdraw cash or check your balance at any SwitchPay ATM. The balance check, the withdrawal and the ledger entry happen in one step, so a dropped connection never leaves cash unaccounted for.",
+    meta: ["Balance inquiry", "Withdraw"],
     tone: "from-amber-200/70",
   },
   {
     code: "MOBILE",
-    title: "Send to anyone",
-    body: "Account-to-account transfers from a phone. Each request carries its own idempotency key, so pressing send twice on a slow network still moves the money once.",
+    title: "Mobile banking",
+    body: "Send money to any SwitchPay account in seconds. Pressing send twice on a slow network still moves the money once.",
     meta: ["Transfers", "Receipts", "History"],
     tone: "from-sky-200/70",
   },
   {
     code: "WEB",
     title: "Pay by link",
-    body: "Merchants create a checkout session and share the link. Buyers sign in, pick an account and pay. The merchant sees PAID within the same second.",
-    meta: ["Checkout links", "Refunds", "Settlement"],
+    body: "Business customers create a payment link and share it. The customer signs in, picks an account and pays. The business sees PAID in the same second, and the money reaches its business account at the daily payout.",
+    meta: ["Payment links", "Refunds", "Daily payout"],
     tone: "from-lime-200",
   },
 ];
@@ -65,7 +65,7 @@ export default function HomePage() {
               >
                 Every taka.
                 <br />
-                Every channel.
+                One bank.
                 <br />
                 <span className="text-forest-700">One ledger.</span>
               </h1>
@@ -74,8 +74,9 @@ export default function HomePage() {
                 className="mt-7 max-w-[30rem] animate-page-in text-[18px] leading-relaxed text-slate-600"
                 style={{ animationDelay: "160ms" }}
               >
-                SwitchPay runs ATM withdrawals, mobile transfers and online checkouts through one switch, and
-                writes every payment to a double-entry ledger before it says yes.
+                SwitchPay is a bank for personal and business customers. ATM withdrawals, mobile transfers and
+                payment links all run through our own payment switch, which writes every payment to a
+                double-entry ledger before it says yes.
               </p>
 
               <div className="mt-9 flex animate-page-in flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
@@ -84,7 +85,7 @@ export default function HomePage() {
                   <Icon name="arrow" className="h-4 w-4" />
                 </Link>
                 <Link to="/register?role=SELLER" className="btn-ghost !px-6 !py-3">
-                  Accept payments
+                  Open a business account
                 </Link>
               </div>
 
@@ -182,7 +183,7 @@ export default function HomePage() {
       <section className="pb-28 sm:pb-36">
         <div className="container-x">
           <div className="reveal">
-            <SectionLabel index="02">Buyers & sellers</SectionLabel>
+            <SectionLabel index="02">Personal & business</SectionLabel>
             <h2 className="display mt-6 max-w-3xl text-[40px] text-slate-950 sm:text-[56px]">
               Built for both sides of the counter.
             </h2>
@@ -190,19 +191,19 @@ export default function HomePage() {
 
           <div className="mt-14 grid gap-4 lg:grid-cols-2">
             <div className="reveal card flex flex-col p-8 sm:p-10">
-              <p className="eyebrow text-slate-500">For buyers</p>
+              <p className="eyebrow text-slate-500">Personal account</p>
               <h3 className="mt-4 font-display text-3xl font-medium tracking-tighter text-slate-950">
                 Your money, where you are.
               </h3>
               <ul className="mt-8 space-y-4 text-[15px] text-slate-700">
-                <CheckItem>Check any account balance in real time, in taka.</CheckItem>
+                <CheckItem>See your balance in real time, in taka.</CheckItem>
                 <CheckItem>Send to another account from your phone in a few taps.</CheckItem>
-                <CheckItem>Pay a merchant link and get a receipt with a transaction reference.</CheckItem>
+                <CheckItem>Pay a business by link and get a receipt with a reference number.</CheckItem>
                 <CheckItem>See every payment with its status, channel and timestamp.</CheckItem>
               </ul>
               <div className="mt-auto pt-10">
                 <Link to="/register" className="btn-primary">
-                  Open a buyer account
+                  Open a personal account
                   <Icon name="arrow" className="h-4 w-4" />
                 </Link>
               </div>
@@ -212,15 +213,15 @@ export default function HomePage() {
               className="reveal relative flex flex-col overflow-hidden rounded-2xl bg-forest-900 p-8 text-white sm:p-10"
               style={{ "--d": "100ms" }}
             >
-                            <p className="eyebrow relative text-white/45">For sellers</p>
+                            <p className="eyebrow relative text-white/45">Business account</p>
               <h3 className="relative mt-4 font-display text-3xl font-medium tracking-tighter">
-                Get paid by link. Get settled on time.
+                Get paid by link. See it in your account.
               </h3>
               <ul className="relative mt-8 space-y-4 text-[15px] text-white/75">
-                <CheckItem tone="light">Create a checkout session with an amount and share the link.</CheckItem>
-                <CheckItem tone="light">Watch it move from CREATED to PAID without refreshing.</CheckItem>
-                <CheckItem tone="light">Refund in full or in part, straight back to the buyer.</CheckItem>
-                <CheckItem tone="light">Settlements roll paid sessions into one payout to your account.</CheckItem>
+                <CheckItem tone="light">Create a payment link with an amount and share it.</CheckItem>
+                <CheckItem tone="light">See it turn PAID as soon as the customer pays.</CheckItem>
+                <CheckItem tone="light">Refunds go in full or in part straight back to the customer.</CheckItem>
+                <CheckItem tone="light">A daily payout credits your business account, and you see the balance.</CheckItem>
               </ul>
               <div className="relative mt-auto flex flex-wrap gap-3 pt-10">
                 <Link to="/register?role=SELLER" className="btn-light">
@@ -284,8 +285,8 @@ export default function HomePage() {
 
           <ol className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-slate-200 bg-slate-200 md:grid-cols-3">
             {[
-              ["Create your account", "Pick buyer or seller, add your name and email, set a strong password."],
-              ["Link an account", "Buyers inquire a balance to link it. Sellers register a business and a settlement account."],
+              ["Create your account", "Choose Personal or Business, add your name and email, set a strong password."],
+              ["Get your account", "SwitchPay opens your account with your opening deposit. Business customers add their account to their business profile for payouts."],
               ["Move money", "Withdraw, transfer, pay a link or share one. Every step leaves a receipt."],
             ].map(([t, d], i) => (
               <li key={t} className="reveal bg-white p-8 sm:p-10" style={{ "--d": `${i * 90}ms` }}>

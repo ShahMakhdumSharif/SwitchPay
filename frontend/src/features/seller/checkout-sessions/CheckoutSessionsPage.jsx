@@ -114,7 +114,7 @@ export default function CheckoutSessionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Payment links"
-        subtitle="Create a payment link and send it to the buyer"
+        subtitle="Create a payment link and send it to your customer"
         actions={
           <Button variant="secondary" onClick={loadSessions} loading={loading}>
             Refresh
