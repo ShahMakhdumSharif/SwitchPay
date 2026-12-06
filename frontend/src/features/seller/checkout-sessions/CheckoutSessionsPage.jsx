@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Button, DataTable, Input, MoneyText, PageHeader, StatusBadge, Toast } from "../../../shared/ui";
 import { createCheckoutSession, fetchCheckoutSessions } from "./api.js";
 
@@ -59,6 +58,15 @@ export default function CheckoutSessionsPage() {
     }
   };
 
+  const copyRef = async (ref) => {
+    try {
+      await navigator.clipboard.writeText(ref);
+      setToast({ type: "success", message: "Transaction reference copied" });
+    } catch {
+      setToast({ type: "info", message: ref });
+    }
+  };
+
   const columns = [
     { key: "id", header: "ID" },
     { key: "amount", header: "Amount", render: (row) => <MoneyText amount={row.amount} /> },
@@ -81,14 +89,21 @@ export default function CheckoutSessionsPage() {
         ),
     },
     {
-      // C6: once PAID the session shows the transaction that paid it
+      // C6: once PAID the session shows the transaction that paid it.
+      // Only the buyer and ADMIN may open that transaction, so the seller gets a copy button
+      // (handy for the Refunds screen) instead of a link.
       key: "transactionRef",
       header: "Transaction",
       render: (row) =>
         row.transactionRef ? (
-          <Link to={`/transactions/${row.transactionRef}`} className="text-indigo-600 hover:underline">
-            {row.transactionRef.slice(0, 8)}...
-          </Link>
+          <button
+            type="button"
+            title={row.transactionRef}
+            onClick={() => copyRef(row.transactionRef)}
+            className="font-mono text-indigo-600 hover:underline"
+          >
+            {row.transactionRef.slice(0, 8)}... (copy)
+          </button>
         ) : (
           <span className="text-slate-400">-</span>
         ),
