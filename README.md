@@ -407,7 +407,7 @@ Runs on every `pull_request` and `push` to `develop` and `main`:
 
 #### Prometheus and Grafana (`chore/monitoring-stack`, Bonus)
 
-- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile only (on the app port, so the CI health check on `8080/actuator/health` keeps working) and scraped every 5s by Prometheus inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
+- **Monitoring (`chore/monitoring-stack`)**: Spring Boot Actuator exposes `/actuator/health` and `/actuator/info` publicly; `/actuator/prometheus` is exposed in the `docker` profile and opened without login only by `docker-compose.yml` (`SWITCHPAY_METRICS_PROMETHEUS_PUBLIC`), so Render and Koyeb keep it ADMIN only. It stays on the app port, so the CI health check on `8080/actuator/health` keeps working. Prometheus scrapes it every 5s inside the compose network. Grafana is provisioned with a SwitchPay dashboard: request rate, p95 latency, `switchpay_transactions` by status and channel, the pending gauge and JVM memory.
 
   ```bash
   docker compose --profile monitoring up --build
