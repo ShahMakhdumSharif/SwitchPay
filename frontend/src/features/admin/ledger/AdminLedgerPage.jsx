@@ -115,15 +115,15 @@ export default function AdminLedgerPage() {
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Double-Entry Ledger</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Double-Entry Ledger</h1>
           <p className="mt-1 text-sm text-slate-600">
             Reconcile immutable debit and credit postings by transaction or account.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+        <div className="inline-flex rounded-full bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setTab("transaction")}
@@ -152,7 +152,7 @@ export default function AdminLedgerPage() {
       {/* Tab 1: Transaction Entries */}
       {tab === "transaction" && (
         <div className="space-y-5">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
             <form
               onSubmit={handleTxSubmit}
               className="flex flex-col sm:flex-row gap-3 sm:items-end"
@@ -160,7 +160,7 @@ export default function AdminLedgerPage() {
               <div className="flex-1">
                 <label
                   htmlFor="ledger-tx-ref"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                  className="label"
                 >
                   Transaction Reference
                 </label>
@@ -170,13 +170,13 @@ export default function AdminLedgerPage() {
                   value={txRef}
                   onChange={(e) => setTxRef(e.target.value)}
                   placeholder="Enter transaction reference (UUID or code)"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="field font-mono"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loadingTx || !txRef.trim()}
-                className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="btn-primary"
               >
                 {loadingTx ? "Loading..." : "Lookup Entries"}
               </button>
@@ -220,30 +220,30 @@ export default function AdminLedgerPage() {
             <>
               {/* Reconciliation Summary Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Total Debits
                   </span>
-                  <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-slate-950">
                     {formatBdt(totalDebits)}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Total Credits
                   </span>
-                  <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-slate-950">
                     {formatBdt(totalCredits)}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="eyebrow text-slate-500">
                       Net Difference
                     </span>
-                    <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                    <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-slate-950">
                       {formatBdt(Math.abs(variance))}
                     </p>
                   </div>
@@ -264,7 +264,7 @@ export default function AdminLedgerPage() {
               </div>
 
               {/* Entries Table */}
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm">
                     <span className="font-semibold text-slate-900">Journal Lines</span>
@@ -284,8 +284,8 @@ export default function AdminLedgerPage() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-200 text-sm">
-                      <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <table className="min-w-full text-sm">
+                      <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                         <tr>
                           <th className="px-6 py-3">Entry</th>
                           <th className="px-6 py-3">Account</th>
@@ -295,9 +295,9 @@ export default function AdminLedgerPage() {
                           <th className="px-6 py-3 text-right">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
+                      <tbody className="divide-y divide-slate-100">
                         {entries.map((entry) => (
-                          <tr key={entry.id} className="hover:bg-slate-50">
+                          <tr key={entry.id} className="transition-colors hover:bg-slate-50/70">
                             <td className="px-6 py-3.5 font-mono text-xs text-slate-500">
                               #{entry.id}
                             </td>
@@ -350,7 +350,7 @@ export default function AdminLedgerPage() {
       {/* Tab 2: Account Statement */}
       {tab === "statement" && (
         <div className="space-y-5">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
             <form
               onSubmit={handleStatementSubmit}
               className="flex flex-col sm:flex-row gap-3 sm:items-end"
@@ -358,7 +358,7 @@ export default function AdminLedgerPage() {
               <div className="flex-1">
                 <label
                   htmlFor="statement-acc-no"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                  className="label"
                 >
                   Account Number
                 </label>
@@ -368,13 +368,13 @@ export default function AdminLedgerPage() {
                   value={accountNo}
                   onChange={(e) => setAccountNo(e.target.value)}
                   placeholder="e.g. ACC-1001, SYS-CASH, SYS-MERCHANT-PAYABLE"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="field font-mono"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loadingStmt || !accountNo.trim()}
-                className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="btn-primary"
               >
                 {loadingStmt ? "Loading..." : "Load Statement"}
               </button>
@@ -416,35 +416,35 @@ export default function AdminLedgerPage() {
           {statement && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Account
                   </span>
-                  <p className="mt-1 text-lg font-bold font-mono text-slate-900">
+                  <p className="mt-1 text-lg font-semibold font-mono text-slate-900">
                     {statement.accountNo}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Total Debits
                   </span>
-                  <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-slate-950">
                     {formatBdt(statement.totalDebits)}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Total Credits
                   </span>
-                  <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-slate-950">
                     {formatBdt(statement.totalCredits)}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+                  <span className="eyebrow text-slate-500">
                     Net Change
                   </span>
                   <p
@@ -457,7 +457,7 @@ export default function AdminLedgerPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-slate-900">
                     Ledger Postings ({(statement.entries || []).length})
@@ -470,8 +470,8 @@ export default function AdminLedgerPage() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-200 text-sm">
-                      <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <table className="min-w-full text-sm">
+                      <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                         <tr>
                           <th className="px-6 py-3">Entry</th>
                           <th className="px-6 py-3">Transaction ID</th>
@@ -481,9 +481,9 @@ export default function AdminLedgerPage() {
                           <th className="px-6 py-3 text-right">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
+                      <tbody className="divide-y divide-slate-100">
                         {statement.entries.map((entry) => (
-                          <tr key={entry.id} className="hover:bg-slate-50">
+                          <tr key={entry.id} className="transition-colors hover:bg-slate-50/70">
                             <td className="px-6 py-3.5 font-mono text-xs text-slate-500">
                               #{entry.id}
                             </td>

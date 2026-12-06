@@ -82,9 +82,9 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Users</h1>
           <p className="mt-1 text-sm text-slate-600">
             Inspect registered platform users, assigned roles, and deactivate accounts.
           </p>
@@ -93,7 +93,7 @@ export default function AdminUsersPage() {
           type="button"
           onClick={loadUsers}
           disabled={loading}
-          className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="btn-ghost !py-2 text-[13px]"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
@@ -125,12 +125,12 @@ export default function AdminUsersPage() {
       )}
 
       {/* Filter bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label
               htmlFor="user-search"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Search
             </label>
@@ -140,13 +140,13 @@ export default function AdminUsersPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Name, email, or ID"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field"
             />
           </div>
           <div>
             <label
               htmlFor="user-role-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Role
             </label>
@@ -154,7 +154,7 @@ export default function AdminUsersPage() {
               id="user-role-filter"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field"
             >
               <option value="">All roles</option>
               <option value="ADMIN">ADMIN</option>
@@ -165,7 +165,7 @@ export default function AdminUsersPage() {
           <div>
             <label
               htmlFor="user-status-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Status
             </label>
@@ -173,7 +173,7 @@ export default function AdminUsersPage() {
               id="user-status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field"
             >
               <option value="">All statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -184,7 +184,7 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">
             Loading users...
@@ -195,8 +195,8 @@ export default function AdminUsersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-4 py-3">User</th>
                   <th className="px-4 py-3">Roles</th>
@@ -205,12 +205,12 @@ export default function AdminUsersPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {filteredUsers.map((u) => {
                   const isSelf = currentUser?.id === u.id;
                   const isBusy = deactivatingId === u.id;
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50">
+                    <tr key={u.id} className="transition-colors hover:bg-slate-50/70">
                       <td className="px-4 py-3">
                         <div className="font-medium text-slate-900">
                           {u.fullName}{" "}
@@ -291,10 +291,10 @@ export default function AdminUsersPage() {
           aria-labelledby="confirm-deactivate-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         >
-          <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
             <h2
               id="confirm-deactivate-title"
-              className="text-lg font-bold text-slate-900"
+              className="text-lg font-semibold text-slate-900"
             >
               Deactivate user?
             </h2>
@@ -310,7 +310,7 @@ export default function AdminUsersPage() {
                 type="button"
                 disabled={deactivatingId !== null}
                 onClick={() => setConfirmTarget(null)}
-                className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="btn-ghost !py-2 text-[13px]"
               >
                 Cancel
               </button>
@@ -318,7 +318,7 @@ export default function AdminUsersPage() {
                 type="button"
                 disabled={deactivatingId !== null}
                 onClick={handleConfirmDeactivate}
-                className="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                className="btn bg-red-600 text-white hover:bg-red-700 active:scale-[0.98]"
               >
                 {deactivatingId !== null ? "Deactivating..." : "Confirm Deactivate"}
               </button>

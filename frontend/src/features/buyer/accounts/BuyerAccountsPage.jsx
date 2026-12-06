@@ -73,13 +73,13 @@ export default function BuyerAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            My Accounts & Balance Inquiry
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">
+            Accounts
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            View your core banking accounts and perform real-time BDT balance inquiries from the server.
+            Your accounts and live balances, in taka.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -87,13 +87,13 @@ export default function BuyerAccountsPage() {
             type="button"
             onClick={loadAccounts}
             disabled={loading}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
             {loading ? "Refreshing..." : "Refresh Accounts"}
           </button>
           <Link
             to="/transactions"
-            className="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"
+            className="btn-primary"
           >
             View Transactions
           </Link>
@@ -101,13 +101,13 @@ export default function BuyerAccountsPage() {
       </div>
 
       {/* Real-time Balance Inquiry Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">
             Real-Time Balance Inquiry
           </h2>
           <p className="text-xs text-slate-500">
-            Queries <code className="font-mono">GET /api/accounts/&#123;no&#125;/balance</code> directly; balances are never cached in the browser.
+            Enter an account number to see its balance right now. Balances are never stored in your browser.
           </p>
         </div>
 
@@ -121,7 +121,7 @@ export default function BuyerAccountsPage() {
           <div className="flex-1">
             <label
               htmlFor="balance-inquiry-account-no"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Account Number
             </label>
@@ -131,13 +131,13 @@ export default function BuyerAccountsPage() {
               value={inquiryInput}
               onChange={(e) => setInquiryInput(e.target.value)}
               placeholder="e.g. ACC-1001"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="field"
             />
           </div>
           <button
             type="submit"
             disabled={inquiryLoading}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {inquiryLoading ? "Checking Balance..." : "Check Balance"}
           </button>
@@ -159,7 +159,7 @@ export default function BuyerAccountsPage() {
                 Live Balance Inquiry Result
               </p>
               <p className="text-sm font-medium text-emerald-950 mt-0.5">
-                Account <span className="font-mono font-bold">{inquiryResult.accountNo}</span>
+                Account <span className="font-mono font-semibold">{inquiryResult.accountNo}</span>
                 {" • "}Status:{" "}
                 <span className="font-semibold">{inquiryResult.status}</span>
               </p>
@@ -169,7 +169,7 @@ export default function BuyerAccountsPage() {
             </div>
             <div className="text-right">
               <span className="text-xs text-emerald-700 block">Available Balance</span>
-              <span className="text-xl font-bold text-emerald-900 font-mono">
+              <span className="mt-2 font-display font-medium tracking-tight tabular-nums text-2xl text-emerald-900">
                 {formatBdt(inquiryResult.balance)}
               </span>
             </div>
@@ -178,9 +178,9 @@ export default function BuyerAccountsPage() {
       </div>
 
       {/* Accounts List Section */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Your Bank Accounts</h2>
+          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">Your Bank Accounts</h2>
           <span className="text-xs font-medium text-slate-500">
             {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
           </span>
@@ -217,8 +217,8 @@ export default function BuyerAccountsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-6 py-3">Account Number</th>
                   <th className="px-6 py-3">Type</th>
@@ -227,7 +227,7 @@ export default function BuyerAccountsPage() {
                   <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {accounts.map((acc) => {
                   const accountNo = acc.accountNo || acc.account_no;
                   const status = acc.status || "ACTIVE";
@@ -235,7 +235,7 @@ export default function BuyerAccountsPage() {
                     ACCOUNT_STATUS_STYLES[status] ||
                     "bg-slate-100 text-slate-700 border-slate-200";
                   return (
-                    <tr key={acc.id || accountNo} className="hover:bg-slate-50">
+                    <tr key={acc.id || accountNo} className="transition-colors hover:bg-slate-50/70">
                       <td className="px-6 py-4 font-mono font-semibold text-slate-900">
                         {accountNo}
                       </td>

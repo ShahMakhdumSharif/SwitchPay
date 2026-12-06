@@ -37,7 +37,7 @@ function SummaryCard({ label, value, highlight = false }) {
       }`}
     >
       <p className="text-xs font-semibold uppercase text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-[28px] text-slate-950">{value}</p>
     </div>
   );
 }
@@ -131,8 +131,8 @@ export default function OpsPage() {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Search transactions</h2>
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
+        <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">Search transactions</h2>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
           <Select
             id="ops-status"
             label="Status"
@@ -159,13 +159,13 @@ export default function OpsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Failed transactions</h2>
+        <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">Failed transactions</h2>
         <DataTable columns={transactionColumns} rows={failed} loading={loading} emptyText="No failed transactions" />
       </section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
-          <h2 className="text-lg font-semibold text-slate-900 mr-auto">Stuck PENDING transactions</h2>
+          <h2 className="text-lg font-display font-medium tracking-tight text-slate-950 mr-auto">Stuck PENDING transactions</h2>
           <Input
             id="stuck-minutes"
             label="Older than (minutes)"

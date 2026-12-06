@@ -131,12 +131,12 @@ export default function AtmPage() {
     <div className="space-y-6">
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            ATM Terminal Simulator
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">
+            ATM
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Channel <span className="font-mono font-semibold">{CHANNELS.ATM}</span>{" "}
-            • Simulated physical ATM kiosk routing cash withdrawals, balance inquiries, and validations to SwitchFacade.
+            · Withdraw cash, check a balance or validate an account, the same way a machine does.
           </p>
         </div>
         <div className="flex items-center gap-2">

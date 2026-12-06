@@ -109,9 +109,9 @@ export default function AdminAdjustmentsPage() {
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Adjustments & Reversals</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Adjustments & Reversals</h1>
           <p className="mt-1 text-sm text-slate-600">
             Reverse unsettled transactions and review completed refunds across the switch.
           </p>
@@ -119,15 +119,15 @@ export default function AdminAdjustmentsPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/refunds"
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
-            Issue Refund
+            Issue a refund
           </Link>
           <button
             type="button"
             onClick={loadAdjustments}
             disabled={loading}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
             {loading ? "Refreshing..." : "Refresh"}
           </button>
@@ -136,36 +136,36 @@ export default function AdminAdjustmentsPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+          <span className="eyebrow text-slate-500">
             Total Adjustments
           </span>
-          <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-[28px] text-slate-950">
             {adjustments.length}
           </p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+          <span className="eyebrow text-slate-500">
             Refunds
           </span>
-          <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-[28px] text-slate-950">
             {refundCount}
           </p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft">
+          <span className="eyebrow text-slate-500">
             Reversals
           </span>
-          <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 font-display font-medium tracking-tight tabular-nums text-[28px] text-slate-950">
             {reversalCount}
           </p>
         </div>
       </div>
 
       {/* Reversal Form */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Reverse Transaction</h2>
+          <h2 className="text-base font-display font-medium tracking-tight text-slate-950">Reverse Transaction</h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Applies once to approved transactions that have not yet been settled.
           </p>
@@ -212,7 +212,7 @@ export default function AdminAdjustmentsPage() {
           <div className="md:col-span-5">
             <label
               htmlFor="rev-ref"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Transaction Reference
             </label>
@@ -222,14 +222,14 @@ export default function AdminAdjustmentsPage() {
               value={reverseTxRef}
               onChange={(e) => setReverseTxRef(e.target.value)}
               placeholder="e.g. ATM or Transfer UUID"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="field font-mono"
             />
           </div>
 
           <div className="md:col-span-4">
             <label
               htmlFor="rev-reason"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Reason
             </label>
@@ -239,7 +239,7 @@ export default function AdminAdjustmentsPage() {
               value={reverseReason}
               onChange={(e) => setReverseReason(e.target.value)}
               placeholder="e.g. ATM cash dispense fault"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="field"
             />
           </div>
 
@@ -247,7 +247,7 @@ export default function AdminAdjustmentsPage() {
             <button
               type="submit"
               disabled={!reverseTxRef.trim() || !reverseReason.trim() || reversing}
-              className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+              className="btn bg-red-600 text-white hover:bg-red-700 active:scale-[0.98] w-full"
             >
               Reverse Transaction
             </button>
@@ -256,9 +256,9 @@ export default function AdminAdjustmentsPage() {
       </div>
 
       {/* History Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+          <div className="inline-flex rounded-full bg-slate-100 p-1">
             {["ALL", "REFUND", "REVERSAL"].map((option) => (
               <button
                 key={option}
@@ -280,7 +280,7 @@ export default function AdminAdjustmentsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reference or reason..."
-            className="w-full sm:w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="field sm:w-64"
           />
         </div>
 
@@ -302,8 +302,8 @@ export default function AdminAdjustmentsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-5 py-3">ID</th>
                   <th className="px-5 py-3">Transaction Ref</th>
@@ -314,9 +314,9 @@ export default function AdminAdjustmentsPage() {
                   <th className="px-5 py-3 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {filtered.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50">
+                  <tr key={row.id} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
                       #{row.id}
                     </td>
