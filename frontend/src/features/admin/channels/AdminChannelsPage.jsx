@@ -130,8 +130,8 @@ export default function AdminChannelsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Channel Registry"
-        subtitle="The ATM, mobile and web entry points into the switch. An inactive channel rejects transactions (422)."
+        title="Channels"
+        subtitle="The ATM, mobile and web entry points into the switch. Payments through an inactive channel are declined."
         actions={
           <Button variant="secondary" onClick={loadChannels} loading={loading}>
             Refresh
@@ -141,9 +141,9 @@ export default function AdminChannelsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-4"
       >
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-display font-medium tracking-tight text-slate-950">
           {editingId ? `Edit channel #${editingId}` : "New channel"}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

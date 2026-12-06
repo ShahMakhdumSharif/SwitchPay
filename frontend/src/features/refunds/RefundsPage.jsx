@@ -71,9 +71,9 @@ export default function RefundsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Header Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Issue Refund</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Refunds</h1>
           <p className="mt-1 text-sm text-slate-600">
             Credit a buyer account in full or partially for a completed merchant payment.
           </p>
@@ -81,7 +81,7 @@ export default function RefundsPage() {
         {isAdmin && (
           <Link
             to="/admin/adjustments"
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
             Adjustment History
           </Link>
@@ -93,10 +93,10 @@ export default function RefundsPage() {
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              <p className="eyebrow text-emerald-700">
                 Refund Recorded
               </p>
-              <p className="mt-0.5 text-lg font-bold font-mono text-emerald-950">
+              <p className="mt-0.5 text-lg font-semibold font-mono text-emerald-950">
                 {formatBdt(receipt.amount)}
               </p>
             </div>
@@ -163,13 +163,13 @@ export default function RefundsPage() {
       {/* Refund Request Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5"
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-5"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="refund-tx-ref"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Transaction Reference
             </label>
@@ -192,7 +192,7 @@ export default function RefundsPage() {
           <div>
             <label
               htmlFor="refund-amount"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Amount (BDT)
             </label>
@@ -218,7 +218,7 @@ export default function RefundsPage() {
         <div>
           <label
             htmlFor="refund-reason"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+            className="label"
           >
             Reason
           </label>
@@ -249,14 +249,14 @@ export default function RefundsPage() {
               setError(null);
               setFieldErrors({});
             }}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
             Clear
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {loading ? "Processing..." : "Process Refund"}
           </button>

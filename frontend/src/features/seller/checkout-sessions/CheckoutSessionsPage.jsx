@@ -113,7 +113,7 @@ export default function CheckoutSessionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Checkout Sessions"
+        title="Payment links"
         subtitle="Create a payment link and send it to the buyer"
         actions={
           <Button variant="secondary" onClick={loadSessions} loading={loading}>
@@ -124,7 +124,7 @@ export default function CheckoutSessionsPage() {
 
       <form
         onSubmit={handleCreate}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4 items-end"
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft grid grid-cols-1 sm:grid-cols-3 gap-4 items-end"
       >
         <Input
           id="amount"

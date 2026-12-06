@@ -123,8 +123,8 @@ export default function TransactionDetailPage() {
           >
             &larr; Back to Transaction History
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            Transaction Status Tracking
+          <h1 className="mt-1 font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">
+            Transaction
           </h1>
           <p className="text-xs font-mono text-slate-500 mt-0.5">
             Reference: {ref}
@@ -134,14 +134,14 @@ export default function TransactionDetailPage() {
           type="button"
           onClick={loadDetail}
           disabled={loading}
-          className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="btn-ghost !py-2 text-[13px]"
         >
           {loading ? "Refreshing..." : "Refresh Status"}
         </button>
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 shadow-soft">
           Loading transaction details...
         </div>
       ) : error ? (
@@ -160,7 +160,7 @@ export default function TransactionDetailPage() {
           </button>
         </div>
       ) : !txn ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600 shadow-soft">
           Transaction not found.
         </div>
       ) : (
@@ -170,7 +170,7 @@ export default function TransactionDetailPage() {
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
                     Transaction Declined (Normal Business Rule Outcome)
                   </p>
                   <p className="mt-1 text-sm font-semibold">
@@ -184,10 +184,10 @@ export default function TransactionDetailPage() {
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
                     Switch Outcome
                   </p>
-                  <p className="mt-1 text-lg font-bold font-mono">
+                  <p className="mt-1 text-lg font-semibold font-mono">
                     {formatBdt(txn.amount)}
                   </p>
                 </div>
@@ -197,8 +197,8 @@ export default function TransactionDetailPage() {
           )}
 
           {/* Metadata Grid */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
+            <h2 className="text-lg font-display font-medium tracking-tight text-slate-950 mb-4">
               Transaction Metadata
             </h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
@@ -222,7 +222,7 @@ export default function TransactionDetailPage() {
                 <dt className="text-xs font-semibold uppercase text-slate-500">
                   Amount (BDT)
                 </dt>
-                <dd className="mt-1 font-mono font-bold text-slate-900">
+                <dd className="mt-1 font-mono font-semibold text-slate-900">
                   {formatBdt(txn.amount)}
                 </dd>
               </div>
@@ -280,8 +280,8 @@ export default function TransactionDetailPage() {
           </div>
 
           {/* Status Lifecycle Timeline */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
+            <h2 className="text-lg font-display font-medium tracking-tight text-slate-950 mb-4">
               Switch Lifecycle Timeline
             </h2>
             <ol className="relative border-l-2 border-slate-200 ml-3 space-y-6">

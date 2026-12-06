@@ -58,18 +58,18 @@ export default function AdminAuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Audit log</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Immutable security and transaction decision trail recorded by AuditService.
+            Sign-ins, role changes and money decisions, in the order they happened.
           </p>
         </div>
         <button
           type="button"
           onClick={loadLogs}
           disabled={loading}
-          className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="btn-ghost !py-2 text-[13px]"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
@@ -85,12 +85,12 @@ export default function AdminAuditPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="audit-action-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Action
             </label>
@@ -100,13 +100,13 @@ export default function AdminAuditPage() {
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
               placeholder="e.g. LOGIN, LOGOUT, TRANSACTION_APPROVED"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field"
             />
           </div>
           <div>
             <label
               htmlFor="audit-target-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+              className="label"
             >
               Target or Details
             </label>
@@ -116,14 +116,14 @@ export default function AdminAuditPage() {
               value={targetFilter}
               onChange={(e) => setTargetFilter(e.target.value)}
               placeholder="Reference, user email, or details"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field"
             />
           </div>
         </div>
       </div>
 
       {/* Audit Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">
             Loading audit logs...
@@ -134,8 +134,8 @@ export default function AdminAuditPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor ID</th>
@@ -144,9 +144,9 @@ export default function AdminAuditPage() {
                   <th className="px-4 py-3">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {entries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-50">
+                  <tr key={entry.id} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
                       {entry.createdAt
                         ? new Date(entry.createdAt).toLocaleString()
@@ -183,7 +183,7 @@ export default function AdminAuditPage() {
                 type="button"
                 disabled={page === 0 || loading}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="px-3 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50"
+                className="btn-ghost !px-3 !py-1 text-xs"
               >
                 Previous
               </button>
@@ -191,7 +191,7 @@ export default function AdminAuditPage() {
                 type="button"
                 disabled={page + 1 >= totalPages || loading}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50"
+                className="btn-ghost !px-3 !py-1 text-xs"
               >
                 Next
               </button>

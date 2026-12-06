@@ -145,9 +145,9 @@ export default function AdminAccountsPage() {
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Account Administration</h1>
+          <h1 className="font-display text-[28px] font-medium leading-tight tracking-tighter text-slate-950 sm:text-[32px]">Accounts</h1>
           <p className="mt-1 text-sm text-slate-600">
             Provision customer accounts and manage freeze or closure controls.
           </p>
@@ -158,14 +158,14 @@ export default function AdminAccountsPage() {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="btn-ghost !py-2 text-[13px]"
           >
             {loading ? "Refreshing..." : "Refresh"}
           </button>
           <button
             type="button"
             onClick={() => setShowCreate((prev) => !prev)}
-            className="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700"
+            className="btn-primary"
           >
             {showCreate ? "Close Form" : "+ New Account"}
           </button>
@@ -209,15 +209,15 @@ export default function AdminAccountsPage() {
       {showCreate && (
         <form
           onSubmit={handleCreate}
-          className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4"
+          className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-4"
         >
-          <h2 className="text-base font-semibold text-slate-900">Provision Account</h2>
+          <h2 className="text-base font-display font-medium tracking-tight text-slate-950">Provision Account</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
             <div>
               <label
                 htmlFor="acc-no"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                className="label"
               >
                 Account No
               </label>
@@ -240,7 +240,7 @@ export default function AdminAccountsPage() {
             <div>
               <label
                 htmlFor="acc-user"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                className="label"
               >
                 Owner
               </label>
@@ -249,7 +249,7 @@ export default function AdminAccountsPage() {
                   id="acc-user"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="field"
                   required
                 >
                   <option value="">Select user...</option>
@@ -267,7 +267,7 @@ export default function AdminAccountsPage() {
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
                   placeholder="User ID"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="field"
                   required
                 />
               )}
@@ -276,7 +276,7 @@ export default function AdminAccountsPage() {
             <div>
               <label
                 htmlFor="acc-type"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                className="label"
               >
                 Type
               </label>
@@ -284,7 +284,7 @@ export default function AdminAccountsPage() {
                 id="acc-type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="field"
               >
                 <option value="SAVINGS">SAVINGS</option>
                 <option value="CURRENT">CURRENT</option>
@@ -294,7 +294,7 @@ export default function AdminAccountsPage() {
             <div>
               <label
                 htmlFor="acc-balance"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+                className="label"
               >
                 Initial Balance (BDT)
               </label>
@@ -305,7 +305,7 @@ export default function AdminAccountsPage() {
                 min="0"
                 value={initialBalance}
                 onChange={(e) => setInitialBalance(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="field font-mono"
                 required
               />
             </div>
@@ -313,7 +313,7 @@ export default function AdminAccountsPage() {
             <button
               type="submit"
               disabled={creating}
-              className="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="btn-primary"
             >
               {creating ? "Creating..." : "Create Account"}
             </button>
@@ -322,9 +322,9 @@ export default function AdminAccountsPage() {
       )}
 
       {/* Accounts Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 border border-slate-200">
+          <div className="inline-flex flex-wrap rounded-full bg-slate-100 p-1">
             {[
               { key: "ALL", label: `All (${accounts.length})` },
               { key: "ACTIVE", label: `Active (${activeCount})` },
@@ -351,7 +351,7 @@ export default function AdminAccountsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by account no or email..."
-            className="w-full sm:w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="field sm:w-64"
           />
         </div>
 
@@ -365,8 +365,8 @@ export default function AdminAccountsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/60 text-left">
                 <tr>
                   <th className="px-6 py-3">Account No</th>
                   <th className="px-6 py-3">Owner</th>
@@ -376,13 +376,13 @@ export default function AdminAccountsPage() {
                   <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y divide-slate-100">
                 {filteredAccounts.map((acc) => {
                   const badge =
                     STATUS_BADGE[acc.status] ||
                     "bg-slate-100 text-slate-700 border-slate-200";
                   return (
-                    <tr key={acc.accountNo} className="hover:bg-slate-50">
+                    <tr key={acc.accountNo} className="transition-colors hover:bg-slate-50/70">
                       <td className="px-6 py-3.5 font-mono font-semibold text-slate-900 whitespace-nowrap">
                         {acc.accountNo}
                       </td>

@@ -53,7 +53,7 @@ export default function CheckoutPayPage() {
       setSession(null);
       setSessionError(
         sessResult.reason?.message ||
-          `Checkout session "${token}" could not be loaded from /api/checkout-sessions/${token}.`
+          `This payment link could not be found. It may have expired or been cancelled.`
       );
     }
     setSessionLoading(false);

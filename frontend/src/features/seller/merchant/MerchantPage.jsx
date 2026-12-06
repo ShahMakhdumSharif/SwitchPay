@@ -49,12 +49,12 @@ export default function MerchantPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Merchant Profile"
+        title="Business profile"
         subtitle={merchant ? "Your shop on SwitchPay" : "Register your shop to start taking payments"}
       />
 
       {merchant && (
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm text-sm space-y-1">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft text-sm space-y-1">
           <p>
             <span className="text-slate-500">Merchant ID:</span> {merchant.id}
           </p>
@@ -66,7 +66,7 @@ export default function MerchantPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 max-w-lg"
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft space-y-4 max-w-lg"
       >
         <Input
           id="businessName"
