@@ -58,6 +58,40 @@ class BankingIT {
     }
 
     @Test
+    void listAccounts_asSeller_returnsOnlyOwnBusinessAccount() throws Exception {
+        Long sellerId = 402L;
+        String accountNo = "ACC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        CreateAccountRequest request = new CreateAccountRequest(
+                accountNo, sellerId, AccountType.CURRENT, new BigDecimal("750.00"), "BDT");
+
+        mockMvc.perform(post("/api/accounts")
+                        .with(testAuth.asAdmin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/accounts")
+                        .with(testAuth.asSeller(sellerId, "seller402@switchpay.local")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].accountNo").value(accountNo))
+                .andExpect(jsonPath("$[0].balance").value(750.00));
+
+        mockMvc.perform(get("/api/accounts/" + accountNo)
+                        .with(testAuth.asSeller(sellerId, "seller402@switchpay.local")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountNo").value(accountNo));
+    }
+
+    @Test
+    void getAccount_otherUsersAccountAsSeller_returns403() throws Exception {
+        mockMvc.perform(get("/api/accounts/ACC-1001")
+                        .with(testAuth.asSeller(402L, "seller402@switchpay.local")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
     void getAccount_otherUsersAccountAsBuyer_returns403() throws Exception {
         mockMvc.perform(get("/api/accounts/ACC-1001")
                         .with(testAuth.asBuyer(999L, "otherbuyer@switchpay.local")))

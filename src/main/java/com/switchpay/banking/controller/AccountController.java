@@ -38,7 +38,7 @@ public class AccountController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('BUYER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('BUYER', 'SELLER', 'ADMIN')")
     public ResponseEntity<List<AccountResponse>> listAccounts(
             @AuthenticationPrincipal SwitchPayPrincipal principal) {
         Long userId = null;
@@ -50,7 +50,7 @@ public class AccountController {
     }
 
     @GetMapping("/{no}")
-    @PreAuthorize("hasAnyRole('BUYER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('BUYER', 'SELLER', 'ADMIN')")
     public ResponseEntity<AccountResponse> getAccount(
             @PathVariable("no") String accountNo,
             @AuthenticationPrincipal SwitchPayPrincipal principal) {
@@ -75,7 +75,7 @@ public class AccountController {
     }
 
     @GetMapping("/{no}/balance")
-    @PreAuthorize("hasAnyRole('BUYER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('BUYER', 'SELLER', 'ADMIN')")
     public ResponseEntity<BalanceResponse> getBalance(
             @PathVariable("no") String accountNo,
             @AuthenticationPrincipal SwitchPayPrincipal principal) {
