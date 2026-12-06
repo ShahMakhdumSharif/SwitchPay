@@ -1,10 +1,15 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./shared/auth/ProtectedRoute.jsx";
 import { ROLES } from "./shared/auth/roles.js";
 import AppShell from "./shared/layout/AppShell.jsx";
 import Forbidden from "./shared/layout/Forbidden.jsx";
 import NotFound from "./shared/layout/NotFound.jsx";
+import SiteLayout from "./features/site/SiteLayout.jsx";
+import HomePage from "./features/site/HomePage.jsx";
+import BusinessPage from "./features/site/BusinessPage.jsx";
+import SecurityPage from "./features/site/SecurityPage.jsx";
+import { useAuth } from "./shared/auth/AuthContext.jsx";
 import LoginPage from "./features/auth/LoginPage.jsx";
 import RegisterPage from "./features/auth/RegisterPage.jsx";
 import DashboardPage from "./features/dashboard/DashboardPage.jsx";
@@ -26,11 +31,38 @@ import AdminAdjustmentsPage from "./features/admin/adjustments/AdminAdjustmentsP
 import AdminAccountsPage from "./features/admin/accounts/AdminAccountsPage.jsx";
 import RefundsPage from "./features/refunds/RefundsPage.jsx";
 
+// signed-in people skip the sign-in and sign-up screens
+function GuestOnly({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {/* Public website */}
+      <Route element={<SiteLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/business" element={<BusinessPage />} />
+        <Route path="/security" element={<SecurityPage />} />
+      </Route>
+
+      <Route
+        path="/login"
+        element={
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <GuestOnly>
+            <RegisterPage />
+          </GuestOnly>
+        }
+      />
 
       <Route
         element={
@@ -39,7 +71,7 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<DashboardPage />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="forbidden" element={<Forbidden />} />
 
         {/* Buyer routes */}
